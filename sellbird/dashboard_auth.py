@@ -416,10 +416,14 @@ class PaneSessions:
             return n
 
 
+# The app pages themselves: they carry no token (it arrives in the URL fragment).
+PAGE_PATHS = ("/", "/next")
+
+
 def is_public_path(method: str, path: str) -> bool:
     if method not in ("GET", "HEAD"):
         return False
-    if path == "/":
+    if path in PAGE_PATHS:
         return True
     # ── Phase 6: which core answers here (a random id, never the token; R6-2) ──
     if path == "/api/instance":
@@ -526,7 +530,7 @@ class DashboardGuard:
 
         # 2. Browser provenance.
         public = is_public_path(method, path)
-        navigation = (method in ("GET", "HEAD") and path == "/"
+        navigation = (method in ("GET", "HEAD") and path in PAGE_PATHS
                       and headers.get("sec-fetch-mode", [""])[0] == "navigate"
                       and headers.get("sec-fetch-dest", [""])[0] == "document")
         origins = headers.get("origin", [])

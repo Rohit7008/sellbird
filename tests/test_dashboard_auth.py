@@ -75,7 +75,7 @@ def _protected_requests():
     for route in dash.app.routes:
         if not isinstance(route, Route):
             continue
-        if route.path in ("/", "/static/{path:path}", "/api/instance"):  # public by design
+        if route.path in (*auth.PAGE_PATHS, "/static/{path:path}", "/api/instance"):  # public by design
             continue
         # A one-use sign-in code is swapped here without a token, by design;
         # its own refusals are in test_agent_pane_and_cards.

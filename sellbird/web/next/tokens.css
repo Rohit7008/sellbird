@@ -1,0 +1,33 @@
+/* Scaleup design tokens. Colours: Scaleyze logo only. Quiet volume: colour is a mark, never a field. */
+@font-face { font-family: 'Chakra Petch'; font-weight: 500; font-display: swap; src: url('/static/next/fonts/chakra-petch-500.woff2') format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 600; font-display: swap; src: url('/static/next/fonts/chakra-petch-600.woff2') format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 700; font-display: swap; src: url('/static/next/fonts/chakra-petch-700.woff2') format('woff2'); }
+@font-face { font-family: 'Figtree'; font-weight: 300 900; font-display: swap; src: url('/static/next/fonts/figtree-variable.woff2') format('woff2'); }
+
+:root {
+  --am: #ffbd59;   /* positive / info, never text on white */
+  --vi: #5e17eb;   /* actions and selection */
+  --co: #ff5757;   /* needs you now */
+  --ink: #000;
+  --paper: #fff;
+  --line: #e3e3e3;
+  --mute: #5c5c5c;
+  --on-accent: #fff;
+  --f-head: 'Chakra Petch', 'Noto Sans', sans-serif;
+  --f-body: 'Figtree', 'Noto Sans', sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --chamfer: 7px;
+  --menu-w: 208px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #f4f2fa; --paper: #0d0c10; --line: #2a2830; --mute: #a3a0ad; --vi: #8a5cff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #f4f2fa; --paper: #0d0c10; --line: #2a2830; --mute: #a3a0ad; --vi: #8a5cff;
+  color-scheme: dark;
+}

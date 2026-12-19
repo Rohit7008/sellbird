@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Scaleup</title>
+  <link rel="icon" href="/static/next/logo/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/next/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/next/fonts/figtree-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/next/tokens.css">
+  <link rel="stylesheet" href="/static/next/base.css">
+  <link rel="stylesheet" href="/static/next/layout.css">
+  <script src="/static/auth.js"></script>
+  <script type="module" src="/static/next/js/main.js"></script>
+</head>
+<body>
+  <div id="lock" hidden>
+    <div class="box">
+      <img src="/static/next/logo/mark.svg" alt="" width="33" height="31">
+      <h1>Scaleup is locked</h1>
+      <p id="lock-msg" class="mute">This tab doesn't have the dashboard key yet.</p>
+      <p class="mute small" style="margin-top:12px">Open the app again from your sign-in link, or run <code>scaleup dashboard --url</code> on the computer it runs on.</p>
+    </div>
+  </div>
+  <div class="app">
+    <aside class="menu" id="nav" aria-label="Main">
+      <a class="brand" href="#today"><img src="/static/next/logo/mark.svg" alt=""><span>Scaleup</span></a>
+    </aside>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Main"></nav>
+</body>
+</html>

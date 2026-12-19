@@ -4678,6 +4678,11 @@ async def static_file(path: str):
     )
 
 
+@app.get("/next", response_class=HTMLResponse)
+async def dashboard_next():
+    return (WEB_DIR / "next" / "index.html").read_text(encoding="utf-8")
+
+
 @app.get("/", response_class=HTMLResponse)
 async def dashboard():
     return (WEB_DIR / "index.html").read_text(encoding="utf-8")

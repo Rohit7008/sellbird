@@ -1782,3 +1782,17 @@ async def test_osm_maps_food_and_drink_terms():
 ])
 def test_mumbai_terms_map_to_osm_tags(term, tag):
     assert tag in D.OpenStreetMap()._tags(term)
+
+
+@pytest.mark.asyncio
+async def test_osm_keeps_a_mobile_or_whatsapp_number_when_there_is_no_phone_tag():
+    def handler(request):
+        return httpx.Response(200, json={"elements": [
+            {"type": "node", "id": 1, "tags": {"name": "Asha Salon", "mobile": "+919800000001"}},
+            {"type": "node", "id": 2, "tags": {"name": "Ravi Tours", "contact:whatsapp": "+919800000002"}},
+        ]})
+
+    async with _client(handler) as client:
+        out = await D.OpenStreetMap().fetch(client, {}, D.DiscoveryQuery(
+            term="salon", coordinate="19.07,72.87,10"))
+    assert [b.phone for b in out] == ["+919800000001", "+919800000002"]

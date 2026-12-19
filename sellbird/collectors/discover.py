@@ -1238,7 +1238,8 @@ class OpenStreetMap(DiscoveryProvider):
                 name=name,
                 domain=normalize_domain(site),
                 website=site,
-                phone=tags.get("phone") or tags.get("contact:phone") or "",
+                phone=(tags.get("phone") or tags.get("contact:phone") or tags.get("mobile")
+                       or tags.get("contact:mobile") or tags.get("contact:whatsapp") or ""),
                 address=" ".join(x for x in (tags.get("addr:housenumber"),
                                              tags.get("addr:street")) if x),
                 location=city or query.location,

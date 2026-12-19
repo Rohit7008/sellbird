@@ -37,6 +37,12 @@ install -m 644 deploy/oracle/*.service /etc/systemd/system/
 sed "s/{\$SITE}/$SITE/g" deploy/oracle/Caddyfile.tmpl > /etc/caddy/Caddyfile
 install -m 755 deploy/oracle/scaleup-backup.sh /usr/local/bin/scaleup-backup
 echo '30 2 * * * scaleup /usr/local/bin/scaleup-backup' > /etc/cron.d/scaleup-backup
+# Caddy adds the dashboard token on the inner hop; start the dashboard once so it exists.
+systemctl daemon-reload
+systemctl enable --now scaleup-dashboard; for i in $(seq 1 30); do [ -s /opt/scaleup/data/dashboard-token ] && break; sleep 1; done
+( umask 077; echo "SCALEUP_TOKEN=$(cat /opt/scaleup/data/dashboard-token)" > /etc/caddy/scaleup.env )
+mkdir -p /etc/systemd/system/caddy.service.d
+printf '[Service]\nEnvironmentFile=/etc/caddy/scaleup.env\n' > /etc/systemd/system/caddy.service.d/scaleup.conf
 systemctl daemon-reload
 systemctl enable --now scaleup-dashboard scaleup-run
 systemctl reload caddy || systemctl restart caddy

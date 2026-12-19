@@ -9,3 +9,14 @@
 	request_header @ours Origin http://127.0.0.1:5555
 	reverse_proxy 127.0.0.1:4180
 }
+
+# Inner hop, loopback only: oauth2-proxy sends signed-in requests here, and the
+# dashboard token is added so any signed-in device works without an unlock link.
+# SCALEUP_TOKEN comes from /etc/caddy/scaleup.env (root-only).
+http://127.0.0.1:5556 {
+	bind 127.0.0.1
+	reverse_proxy 127.0.0.1:5555 {
+		header_up Host 127.0.0.1:5555
+		header_up Authorization "Bearer {$SCALEUP_TOKEN}"
+	}
+}

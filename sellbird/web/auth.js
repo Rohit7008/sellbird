@@ -51,7 +51,7 @@ if (window.addEventListener) window.addEventListener('hashchange', () => {
 function redeemSignInCode(code) {
   return fetch('/api/pane/redeem', {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code: code}),
-    mode: 'same-origin', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'same-origin',
+    mode: 'same-origin', credentials: 'same-origin', cache: 'no-store', redirect: 'error', referrerPolicy: 'same-origin',
   }).then(r => r.ok ? r.json() : null).then(d => {
     if (d && d.token) setAuthToken(d.token);
     else signInFailed = true;
@@ -99,7 +99,8 @@ function authFetch(path, opts) {
   if (token) headers.set('Authorization', 'Bearer ' + token);
   o.headers = headers;
   o.mode = 'same-origin';
-  o.credentials = 'omit';
+  // same-origin, not omit: the Google sign-in gate in front (oauth2-proxy) needs its cookie; the app itself still checks only the token.
+  o.credentials = 'same-origin';
   o.cache = 'no-store';
   o.redirect = 'error';
   // Not 'no-referrer': per the Fetch spec that makes a POST's Origin "null"

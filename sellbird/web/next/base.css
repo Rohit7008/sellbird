@@ -71,3 +71,7 @@ label { display: block; font-weight: 600; font-size: 13px; margin: var(--s3) 0 v
 .items .item .btn { flex: none; }
 @media (max-width: 820px) { .items .item { flex-direction: column; align-items: flex-start; } .stat b { font-size: 34px; } }
 .pager { display: flex; gap: var(--s3); align-items: center; margin-top: var(--s4); }
+ul.plain { list-style: none; padding: 0; margin: var(--s2) 0 var(--s5); }
+ul.spotted li { margin: var(--s2) 0; }
+.facts p { margin: var(--s2) 0; }
+.view h2 { margin-top: var(--s5); }

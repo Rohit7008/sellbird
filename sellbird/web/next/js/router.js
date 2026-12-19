@@ -23,6 +23,7 @@ export function startRouter(el) {
     const { name, params } = current();
     const view = views[name] || views.today;
     el.innerHTML = '';
+    el.onclick = null; el.onchange = null; el.oninput = null;   // drop the last page's handlers
     onChange(name);
     if (view) view(el, params);
     el.focus({ preventScroll: true });

@@ -76,7 +76,8 @@ export async function mountLeads(el) {
   let f = { ...NO_FILTER };
   let page = 0;
   const paint = () => { el.innerHTML = renderLeads(rows, f, page); };
-  el.addEventListener('click', (e) => {
+  // onclick/onchange, not addEventListener: #view is reused by every page.
+  el.onclick = (e) => {
     const t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.country !== undefined) { f = { ...f, country: t.dataset.country }; page = 0; }
@@ -84,10 +85,10 @@ export async function mountLeads(el) {
     else if (t.dataset.page !== undefined) { page = Number(t.dataset.page); }
     else return;
     paint();
-  });
-  el.addEventListener('change', (e) => {
+  };
+  el.onchange = (e) => {
     if (e.target.matches('[data-search]')) { f = { ...f, q: e.target.value }; page = 0; paint(); }
-  });
+  };
   paint();
 }
 

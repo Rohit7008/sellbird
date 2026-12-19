@@ -104,7 +104,7 @@ function neverHtml(s) {
   const rows = (s && s.rows) || [];
   return h`<form class="form" onsubmit="return false"><label for="sup">Add an address or a domain</label>
 <input id="sup" placeholder="name@example.com or example.com"><div class="actions"><button class="btn" data-action="add-suppression">Add</button>
-<a class="btn btn-quiet" href="/api/export/suppressions.csv">Download the list</a></div></form>
+<button class="btn btn-quiet" data-action="download-suppressions">Download the list</button></div></form>
 ${rows.length ? raw(h`<ul class="plain">${rows.map((r) => raw(h`<li class="row sig"><div><b>${r.value}</b><div class="mute small">${r.kind || ''}${r.reason ? `, ${r.reason}` : ''}</div></div>
 <button class="chip" data-remove="${r.id}">Remove</button></li>`))}</ul>`) : raw('<p class="empty">Nobody on the list yet.</p>')}`;
 }
@@ -160,6 +160,14 @@ async function act(b, el, section) {
     say(await post(`/api/sending/${b.dataset.action}`), b.dataset.action === 'pause' ? 'Sending paused' : 'Sending resumed');
   } else if (b.dataset.action === 'add-suppression') {
     say(await post('/api/suppressions', { value: el.querySelector('#sup').value }), 'Added');
+  } else if (b.dataset.action === 'download-suppressions') {
+    // A plain link would not carry the dashboard key, so fetch it and hand the file over.
+    const r = await globalThis.authFetch('/api/export/suppressions.csv');
+    if (!r.ok) { toast('Could not download the list.'); return; }
+    const url = URL.createObjectURL(await r.blob());
+    Object.assign(document.createElement('a'), { href: url, download: 'scaleup-never-email.csv' }).click();
+    URL.revokeObjectURL(url);
+    return;
   } else if (b.dataset.remove) {
     say(await post(`/api/suppressions/${encodeURIComponent(b.dataset.remove)}/remove`), 'Removed');
   } else return;

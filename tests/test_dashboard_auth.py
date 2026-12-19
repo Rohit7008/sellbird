@@ -177,7 +177,7 @@ def test_shell_is_public_but_carries_no_data_or_token(anon, env, path):
 
 
 def test_shell_has_no_token_bearing_links(anon):
-    html = anon.get("/").text
+    html = anon.get("/classic").text
     assert 'href="/api/' not in html
     assert "/static/auth.js" in html
     assert html.index("/static/auth.js") < html.index("/static/app.js")

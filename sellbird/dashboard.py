@@ -4720,7 +4720,7 @@ async def dashboard_next():
 
 @app.get("/", response_class=HTMLResponse)
 async def dashboard():
-    return (WEB_DIR / "index.html").read_text(encoding="utf-8")
+    return (WEB_DIR / "next" / "index.html").read_text(encoding="utf-8")
 
 
 class DashboardSetupError(Exception):

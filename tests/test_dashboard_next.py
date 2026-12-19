@@ -126,3 +126,9 @@ def test_next_files_under_400_lines():
 def test_no_uppercase_transform_in_next_css():
     for p in NEXT.glob("*.css"):
         assert "uppercase" not in p.read_text(encoding="utf-8"), p
+
+
+def test_root_serves_new_app_and_classic_keeps_old(client):
+    assert "/static/next/js/main.js" in client.get("/").text
+    assert "/static/app.js" in client.get("/classic").text
+    assert "/static/next/js/main.js" in client.get("/next").text

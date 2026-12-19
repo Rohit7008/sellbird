@@ -251,14 +251,14 @@ def test_today_stats_are_present_even_on_an_empty_install(client):
 
 
 def test_dashboard_serves_its_files(client):
-    assert client.get("/").status_code == 200
-    assert "app.css" in client.get("/").text
+    assert client.get("/classic").status_code == 200
+    assert "app.css" in client.get("/classic").text
     assert client.get("/static/app.css").status_code == 200
     assert client.get("/static/app.js").status_code == 200
 
 
 @pytest.mark.parametrize("filename, url, media_type", [
-    ("index.html", "/", "text/html"),
+    ("index.html", "/classic", "text/html"),
     ("app.css", "/static/app.css", "text/css"),
     ("app.js", "/static/app.js", "text/javascript"),
     ("icon.svg", "/static/icon.svg", "image/svg+xml"),

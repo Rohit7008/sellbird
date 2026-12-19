@@ -45,7 +45,7 @@ def test_every_old_tab_is_still_a_screen_inside_one_of_the_seven_places():
 
 
 def test_the_logo_is_the_scaleup_wordmark(client):
-    html = client.get("/").text
+    html = client.get("/classic").text
     assert '<span class="logo">Scaleup</span>' in html
     assert "<title>Scaleup</title>" in html
     icon = client.get("/static/scaleup-mark.svg")

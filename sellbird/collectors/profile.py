@@ -107,6 +107,33 @@ BOOKING_HINTS = (r"calendly\.com", r"acuityscheduling", r"schedulicity",
                  r"schedule[-_]?(an?[-_])?(appointment|estimate|consultation)",
                  r"housecallpro", r"getjobber\.com", r"servicetitan")
 
+# How a visitor can reach the business instantly, and whether the page is built
+# for phones. Homepage HTML only, so a widget injected late can be missed: these
+# pick the offer, they are never stated to the prospect as fact.
+WHATSAPP_HINTS = (r"wa\.me/", r"api\.whatsapp\.com", r"web\.whatsapp\.com", r"whatsapp://send")
+CHAT_HINTS = (r"tawk\.to", r"intercom", r"driftt?\.com", r"crisp\.chat", r"zdassets\.com",
+              r"zopim", r"wati\.io", r"interakt", r"jivosite", r"tidio", r"livechatinc",
+              r"freshchat", r"hubspot\.com/conversations", r"botpress", r"manychat", r"gallabox")
+INSTAGRAM_PROFILE = (r"(?<![\w.-])(?:www\.|m\.)?instagram\.com/(?!p/|reel/|reels/|stories/|explore/|share)[A-Za-z0-9_.]{2,}",)
+VIEWPORT_META = (r"<meta[^>]+name\s*=\s*[\"']?viewport",)
+
+
+def contact_gaps(home_html: str) -> dict[str, int]:
+    """1 where the homepage shows no WhatsApp link, chat widget, Instagram
+    profile link or mobile viewport; 0 where it does."""
+    html = home_html or ""
+
+    def has(patterns) -> bool:
+        return any(re.search(p, html, re.I) for p in patterns)
+
+    return {
+        "NO_WHATSAPP_BUTTON": 0 if has(WHATSAPP_HINTS) else 1,
+        "NO_CHAT_WIDGET": 0 if has(CHAT_HINTS) else 1,
+        "NO_INSTAGRAM_LINK": 0 if has(INSTAGRAM_PROFILE) else 1,
+        "NOT_MOBILE_FRIENDLY": 0 if has(VIEWPORT_META) else 1,
+    }
+
+
 AI_CRAWLERS = ("gptbot", "google-extended", "ccbot", "anthropic-ai", "claudebot",
                "perplexitybot", "bytespider")
 
@@ -1174,6 +1201,8 @@ class ProfileCollector:
 
         # Booking gap
         add("NO_ONLINE_BOOKING", num=0 if self._any(home, BOOKING_HINTS) else 1)
+        for code, num in contact_gaps(home).items():
+            add(code, num=num)
 
         # The About page, fetched once for the startup signals below.
         about_page: list[tuple[str, str]] = []

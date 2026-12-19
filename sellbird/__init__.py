@@ -1,4 +1,4 @@
-"""Sellbird — the open-source outreach platform that runs on your Claude or Codex subscription."""
+"""Scaleup — the open-source outreach platform that runs on your Claude or Codex subscription."""
 
 import sys
 
@@ -7,7 +7,7 @@ import sys
 # the single most likely first-run problem.
 if sys.version_info < (3, 11):  # pragma: no cover - version guard
     raise RuntimeError(
-        f"Sellbird needs Python 3.11+, but this is "
+        f"Scaleup needs Python 3.11+, but this is "
         f"{sys.version_info.major}.{sys.version_info.minor} "
         f"({sys.executable}). On macOS `python3` is the system 3.9 — rebuild "
         f"the venv from a newer Python:\n"
@@ -16,7 +16,7 @@ if sys.version_info < (3, 11):  # pragma: no cover - version guard
         f"    source .venv/bin/activate && pip install -e ."
     )
 
-# Sellbird used to be called Harvey. Honour HARVEY_* settings before any
+# Scaleup used to be called Harvey. Honour HARVEY_* settings before any
 # module reads its SELLBIRD_* counterpart at import time (see sellbird/legacy.py).
 from sellbird.legacy import adopt_legacy_env  # noqa: E402
 

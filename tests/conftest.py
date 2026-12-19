@@ -11,7 +11,7 @@ lives in tests/ only; the shipped package has no way to skip the check.
 import os
 
 # An exported SELLBIRD_HOME (manual checks) must not move the home that
-# sellbird.paths resolves at import, so drop it before any sellbird import.
+# sellbird.paths resolves at import, so drop it before any scaleup import.
 # Tests that need it pass env= to resolve_home or use monkeypatch.
 os.environ.pop("SELLBIRD_HOME", None)
 

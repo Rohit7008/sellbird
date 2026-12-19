@@ -37,7 +37,7 @@ by this user with no group/other permissions and a well-formed value;
 otherwise the API stays locked (fail closed) and the error says what to do.
 
 On Windows, POSIX permission bits mean nothing: the file gets whatever ACL
-the folder grants, and Sellbird doesn't pretend otherwise (see docs/dashboard.md).
+the folder grants, and Scaleup doesn't pretend otherwise (see docs/dashboard.md).
 
 This does not protect against code already running as the same OS user,
 which can read the token file (or the database) directly.
@@ -508,7 +508,7 @@ class DashboardGuard:
             origins = headers.get("origin", [])
             origin = origins[0] if len(origins) == 1 else ""
             if not card_origin_ok(origin):
-                return await deny(403, "cross_origin", "Only a Sellbird card can post here.")
+                return await deny(403, "cross_origin", "Only a Scaleup card can post here.")
             cors = card_cors_headers(origin)
             if method == "OPTIONS":
                 await send_secured({"type": "http.response.start", "status": 204,
@@ -584,7 +584,7 @@ class DashboardGuard:
                 principal = "pane"
             if principal is None:
                 return await deny(401, "unauthorized",
-                                  "Open the link printed by 'sellbird dashboard' to unlock.",
+                                  "Open the link printed by 'scaleup dashboard' to unlock.",
                                   extra=[(b"www-authenticate", b'Bearer realm="sellbird"')])
         scope.setdefault("state", {})["principal"] = principal
 

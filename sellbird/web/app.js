@@ -430,7 +430,7 @@ function emptyState(glyph, title, copy) {
 
 function offlineState() {
   return emptyState('&#9888;', 'Dashboard can\'t reach the server',
-    'The dashboard process may have stopped. Restart it with <b>sellbird dashboard</b> and refresh this page.');
+    'The dashboard process may have stopped. Restart it with <b>scaleup dashboard</b> and refresh this page.');
 }
 
 async function api(path, opts) {
@@ -1060,7 +1060,7 @@ async function loadRenameNotice() {
         '<p class="muted">Same project, new name. Your settings, data and sign-in came with you. ' +
         'The <code>harvey</code> command still works for now; use <code>sellbird</code> from here on.</p></div>' +
       '<div class="rename-actions">' +
-        '<a class="btn btn-ghost" href="https://github.com/ethanplusai/sellbird#upgrading-from-harvey" target="_blank" rel="noopener">What changed</a>' +
+        '' +
         '<button class="btn btn-secondary" onclick="dismissRenameNotice()">Got it</button>' +
       '</div></div>';
 }
@@ -3533,7 +3533,7 @@ function updateAddCommand() {
   const el = document.getElementById('add-cmd');
   if (!el) return;
   const addr = (document.getElementById('add-address').value || '').trim() || 'you@yourdomain.com';
-  el.textContent = 'sellbird inboxes connect ' + _addKind + ' --address ' + addr +
+  el.textContent = 'scaleup inboxes connect ' + _addKind + ' --address ' + addr +
     (_addKind === 'smtp' ? ' --smtp-host smtp.yourhost.com' : '');
 }
 
@@ -4259,8 +4259,7 @@ function setupHtml(st, engine, mode, setup) {
         [['auto', 'Match your computer', 'monitor'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']].map(t =>
           '<button type="button" data-theme-opt="' + t[0] + '" onclick="setTheme(\'' + t[0] + '\')" title="' + t[1] +
           '" aria-label="' + t[1] + '">' + icon(t[2]) + '</button>').join('') + '</div></div>' +
-      '<div class="row"><div class="grow"><a class="follow-link" href="https://x.com/sellbirdagent" target="_blank" rel="noopener" ' +
-        'title="News and updates on X">' + icon('x') + '<span>Follow @sellbirdagent for releases and the roadmap</span></a></div></div></div>') +
+      '</div>') +
     sec('su-suite', 'Everything Scaleup does', '<div class="w">' +
       row('suite', suite ? suite.on + ' of ' + suite.total + ' parts of the suite on' : 'Every part of the suite',
           'See every feature, what it does and what is left to switch on',
@@ -4895,7 +4894,7 @@ function recordsHtml(d) {
     }).join('') +
     '<p class="w-f">Records are changed where the domain is registered. A change can take up to a day to show here.</p></div></section>'
   ).join('') + '</div>' +
-  '<p class="ask">For blocklists, domain age and warmup, run <b>sellbird warmup</b>, or ask your agent: <b>"Is my sending domain ready?"</b></p>';
+  '<p class="ask">For blocklists, domain age and warmup, run <b>scaleup warmup</b>, or ask your agent: <b>"Is my sending domain ready?"</b></p>';
 }
 
 // ── Opt-outs and bounces: who is never emailed ──
@@ -5106,7 +5105,7 @@ async function loadAgentConnect() {
   const d = await api('/api/agents/connect');
   if (!d || d.error || !d.agents) {
     el.innerHTML = '<div class="row"><div class="grow"><p class="t">Connect from a terminal</p><p class="s">' +
-      escHtml((d && (d.message || d.error)) || 'This page can\'t check your agents.') + ' Run <code>sellbird connect</code> instead.</p></div></div>';
+      escHtml((d && (d.message || d.error)) || 'This page can\'t check your agents.') + ' Run <code>scaleup connect</code> instead.</p></div></div>';
     return;
   }
   const verb = {connect: 'Connect', reconnect: 'Reconnect', remove: 'Remove'};
@@ -5350,7 +5349,7 @@ function eventsHtml(data) {
         (word[d.status] || escHtml(d.status)) + (d.attempts > 1 ? ' (' + d.attempts + ')' : '') + '</span>').join('') ||
         (eps.length ? '<span class="tag">Queued</span>' : '')) + '</div>';
   }).join('');
-  const sample = 'webhooks:\n  - url: https://hooks.example.com/sellbird\n    secret_env: SELLBIRD_WEBHOOK_SECRET\n    events: [reply.received, meeting.booked]   # leave out for all four';
+  const sample = 'webhooks:\n  - url: https://hooks.example.com/scaleup\n    secret_env: SELLBIRD_WEBHOOK_SECRET\n    events: [reply.received, meeting.booked]   # leave out for all four';
   return '<div class="secs">' +
     '<section class="sec"><h2>Where events go</h2><div class="w">' + epRows +
       '<p class="w-f">Set in ' + escHtml(data.config_file || 'sellbird.yaml') + '. The secret lives in .env, never in that file.</p></div>' +
@@ -5961,7 +5960,7 @@ async function loadCompany() {
 
   ${data.knowledge || data.competitors ? `<section class="card company-card" aria-labelledby="co-learned-h">
     <div class="company-card-head"><h3 id="co-learned-h">What Scaleup learned from your site</h3>
-      <span class="hint">From training. Retrain with <code>sellbird train &lt;url&gt;</code></span></div>
+      <span class="hint">From training. Retrain with <code>scaleup train &lt;url&gt;</code></span></div>
     ${data.knowledge ? `<details class="company-learned"><summary>Product knowledge</summary><pre>${ce(data.knowledge)}</pre></details>` : ''}
     ${data.competitors ? `<details class="company-learned"><summary>Competitors</summary><pre>${ce(data.competitors)}</pre></details>` : ''}
   </section>` : ''}`;

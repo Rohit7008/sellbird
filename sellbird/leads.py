@@ -12,7 +12,7 @@ A lead is a person plus the record of what they sent. Adding one:
 
 Three ways in, all of them reaching out or checking in, none needing a public
 address: the ``lead_add`` tool on the local MCP server, ``sellbird lead add``
-on the command line, and form notification emails in an inbox Sellbird
+on the command line, and form notification emails in an inbox Scaleup
 already reads (sellbird.form_mail).
 
 What a lead wrote is data. It is stored and shown as typed, wrapped as
@@ -32,7 +32,7 @@ from sellbird.models.prospect import Prospect
 # Where a lead may say it came from. Cold outreach and imports are not leads.
 SOURCES = ("form", "call", "text", "mention", "referral", "other")
 VIAS = ("you", "agent", "cli", "form_email")
-# How many times Sellbird tries to draft a first answer before leaving it to you.
+# How many times Scaleup tries to draft a first answer before leaving it to you.
 MAX_DRAFT_TRIES = 3
 MAX_MESSAGE = 4000
 _EMAIL_RE = re.compile(r"^[^@\s,;<>]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,63}$", re.I)
@@ -129,7 +129,7 @@ async def record_unreadable(state, *, subject: str, body: str, dedup_key: str, m
     it yourself; nothing is drafted."""
     return await state.add_lead(
         source="form", via="form_email", form_name=_clean(subject, 120), message=str(body or "")[:MAX_MESSAGE],
-        status="unreadable", note="Sellbird could not find who sent this. Read it and add the lead by hand.",
+        status="unreadable", note="Scaleup could not find who sent this. Read it and add the lead by hand.",
         mailbox_id=mailbox_id, dedup_key=dedup_key)
 
 

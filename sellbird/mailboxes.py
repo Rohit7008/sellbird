@@ -132,7 +132,7 @@ class KeychainTokenSource:
         if not self._secrets.available():
             return ("The keychain is locked or unavailable, so this inbox's sign-in can't be "
                     "read. Unlock it, or connect the inbox again.")
-        return "This inbox isn't connected. Connect it again: sellbird inboxes connect"
+        return "This inbox isn't connected. Connect it again: scaleup inboxes connect"
 
     def __repr__(self) -> str:
         return f"KeychainTokenSource({self._ref!r})"

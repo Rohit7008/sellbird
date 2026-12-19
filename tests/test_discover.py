@@ -1338,7 +1338,7 @@ def test_homepage_prefers_stronger_brand_over_longer_partial_match():
 
 # --- CLI startup key guard -------------------------------------------
 #
-# `sellbird discover --provider serper` with an empty or placeholder
+# `scaleup discover --provider serper` with an empty or placeholder
 # SERPER_API_KEY used to exit 0 and record zero observations. cmd_discover
 # must refuse at startup - before the estimate, before any call - in both
 # collect mode, and never block estimates or the keyless default provider.

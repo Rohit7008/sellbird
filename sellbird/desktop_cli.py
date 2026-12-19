@@ -1,6 +1,6 @@
-"""Desktop commands: `sellbird autostart install|uninstall|status`.
+"""Desktop commands: `scaleup autostart install|uninstall|status`.
 
-The login item starts the tray (`sellbird tray`) when the user logs in. The
+The login item starts the tray (`scaleup tray`) when the user logs in. The
 logic lives in sellbird.desktop.login_item; this only parses and prints.
 Exceptions print their message and exit 1, with no traceback.
 """
@@ -10,7 +10,7 @@ import sys
 
 
 def register_desktop_commands(subparsers) -> None:
-    sub = subparsers.add_parser("autostart", help="Start the Sellbird tray when you log in")
+    sub = subparsers.add_parser("autostart", help="Start the Scaleup tray when you log in")
     sub.add_argument("autostart_action", choices=["install", "uninstall", "status"])
     sub.add_argument("--port", type=int, default=None,
                      help="Dashboard port the tray uses (default: the tray's own default)")
@@ -34,16 +34,16 @@ def cmd_autostart(args, *, platform=None, runner=subprocess.run, env=None, home=
                 print(f"  Start at login is on ({state['path']}).")
             else:
                 print(f"  Start at login is off. {state['path']} exists but wasn't "
-                      "created by Sellbird.")
+                      "created by Scaleup.")
     except (li.UnsupportedPlatform, li.ForeignLoginItem, li.LoginItemFailed) as e:
         print(f"  {e}", file=sys.stderr)
         sys.exit(1)
 
 
-# ── `sellbird tray` ──
+# ── `scaleup tray` ──
 
 def register(subparsers) -> None:
-    sub = subparsers.add_parser("tray", help="Menu-bar icon: start, stop and open Sellbird")
+    sub = subparsers.add_parser("tray", help="Menu-bar icon: start, stop and open Scaleup")
     sub.add_argument("--status", action="store_true",
                      help="Print whether it's running and the next setup step, then exit")
     sub.add_argument("--port", type=int, default=None,
@@ -68,11 +68,11 @@ def cmd_tray(args, *, data_dir=None, transport=None, autostart=None):
     port = tray.resolve_port(data_dir, args.port)
     if args.status:
         status = tray.TrayController(data_dir, port=port, transport=transport).status()
-        print(f"  Sellbird: {tray.state_label(status)}")
+        print(f"  Scaleup: {tray.state_label(status)}")
         if status.error:
             print(f"  {status.error}")
         elif status.dashboard != "running":
-            print("  Start it with `sellbird tray` or `sellbird dashboard`.")
+            print("  Start it with `scaleup tray` or `scaleup dashboard`.")
         elif status.sending_paused:
             print(f"  Sending is paused: {status.sending_paused}")
         return

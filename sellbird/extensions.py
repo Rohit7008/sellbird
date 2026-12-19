@@ -1,4 +1,4 @@
-"""Extensions: code outside this package that adds to Sellbird without patching it.
+"""Extensions: code outside this package that adds to Scaleup without patching it.
 
 An extension is a Python package that declares an entry point in the
 ``sellbird.extensions`` group. Its value is a function taking the registry:
@@ -14,12 +14,12 @@ An extension is a Python package that declares an entry point in the
         registry.add_cli_command("myext", configure)    # a `sellbird myext` subcommand
 
 Extensions load once per process, on first use, in entry-point name order. A
-failing ``install`` stops Sellbird with the extension's name, rather than
+failing ``install`` stops Scaleup with the extension's name, rather than
 running with half an extension. An install with no extensions (every
 self-hosted install) loads nothing and behaves exactly as before.
 
 Extensions are trusted code: they run in the same process with the same
-access as Sellbird itself. Install only ones you'd install as a Python package.
+access as Scaleup itself. Install only ones you'd install as a Python package.
 """
 
 from __future__ import annotations
@@ -168,8 +168,8 @@ def load() -> None:
         try:
             ep.load()(_REGISTRY)
         except Exception as e:
-            raise ExtensionError(f"the Sellbird extension {ep.name!r} failed to install: {e}") from e
-        logger.info(f"Loaded the Sellbird extension {ep.name!r}.")
+            raise ExtensionError(f"the Scaleup extension {ep.name!r} failed to install: {e}") from e
+        logger.info(f"Loaded the Scaleup extension {ep.name!r}.")
 
 
 def reset_for_tests() -> Registry:

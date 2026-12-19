@@ -4,7 +4,7 @@ The check holds cold email (never replies) when Precleared can't answer:
 its free daily checks are used up, the key has no checks left, the key was
 rejected, or it can't be reached. Until now that only reached the log, so a
 user saw cold email go out slower and didn't know why. The sender now records
-the hold under STATUS_KEY; the Today page and `sellbird status` read it and say
+the hold under STATUS_KEY; the Today page and `scaleup status` read it and say
 how to fix it. No network: every Precleared call goes to an httpx.MockTransport.
 """
 
@@ -293,7 +293,7 @@ def test_cli_status_shows_the_hold(monkeypatch, tmp_path, capsys):
 
 @pytest.mark.asyncio
 async def test_since_restarts_after_a_stale_gap(state):
-    # A hold last seen days ago (Sellbird stopped, or the check was off) is
+    # A hold last seen days ago (Scaleup stopped, or the check was off) is
     # over: hitting the same kind again starts a new one, not "since" then.
     old = (datetime.now(timezone.utc) - timedelta(days=3)).replace(microsecond=0).isoformat()
     await state.set_setting(STATUS_KEY, json.dumps({

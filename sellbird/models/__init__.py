@@ -1,4 +1,4 @@
-"""Sellbird data models."""
+"""Scaleup data models."""
 
 from sellbird.models.campaign import Campaign, EmailStep
 from sellbird.models.company import Company

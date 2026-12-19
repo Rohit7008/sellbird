@@ -1,8 +1,8 @@
-"""The menu-bar (macOS) and tray (Windows) icon: start, stop and open Sellbird.
+"""The menu-bar (macOS) and tray (Windows) icon: start, stop and open Scaleup.
 
 The tray is a client of the dashboard, never a second one. It finds the
 dashboard the way the MCP server does (data/dashboard.json, then
-/api/instance must answer with the same id), and starts `sellbird dashboard`
+/api/instance must answer with the same id), and starts `scaleup dashboard`
 as a detached process when there is none, so closing the tray leaves it
 running. Everything else goes through the dashboard's own routes with the
 user's token: starting and stopping the loop, pausing and resuming sending.
@@ -11,7 +11,7 @@ The unlock link carries the dashboard token in its #fragment. It goes to the
 OS browser opener only; this module never prints or logs it.
 
 pystray and Pillow are imported inside functions: they're installed on macOS
-and Windows only, and Linux runs Sellbird without a tray.
+and Windows only, and Linux runs Scaleup without a tray.
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def resolve_port(data_dir: Path, port: int | None) -> int:
 
 
 def remember_port(data_dir: Path, port: int) -> None:
-    """So the login item's `sellbird tray` (no --port) reuses it."""
+    """So the login item's `scaleup tray` (no --port) reuses it."""
     Path(data_dir).mkdir(parents=True, exist_ok=True)
     (Path(data_dir) / TRAY_JSON).write_text(json.dumps({"port": port}), encoding="utf-8")
 
@@ -91,9 +91,9 @@ def remember_port(data_dir: Path, port: int) -> None:
 # ── Starting the dashboard ──
 
 def dashboard_command(port: int, platform: str = sys.platform) -> list[str]:
-    """`python -P -m sellbird dashboard --port N`. On Windows, pythonw.exe so no
+    """`python -P -m scaleup dashboard --port N`. On Windows, pythonw.exe so no
     console window opens. -P keeps the folder the tray started in off
-    sys.path, so a Sellbird checkout there can't be run instead."""
+    sys.path, so a Scaleup checkout there can't be run instead."""
     python = sys.executable
     if platform == "win32":
         pythonw = Path(python).with_name("pythonw.exe")
@@ -215,10 +215,10 @@ class TrayController:
         return body.get("message") or UNREACHABLE
 
     def start_loop(self) -> str:
-        return self._post("/api/sellbird/start", "Sellbird started.")
+        return self._post("/api/sellbird/start", "Scaleup started.")
 
     def stop_loop(self) -> str:
-        return self._post("/api/sellbird/stop", "Sellbird stopped.")
+        return self._post("/api/sellbird/stop", "Scaleup stopped.")
 
     def pause_sending(self) -> str:
         return self._post("/api/sending/pause", "Sending is paused.")
@@ -258,12 +258,12 @@ def icon_state(status: TrayStatus) -> str:
 
 def menu_items(status: TrayStatus, autostart_on: bool) -> list[MenuRow]:
     up = status.dashboard == "running" and not status.error
-    rows = [MenuRow(f"Sellbird: {state_label(status)}", None, False),
+    rows = [MenuRow(f"Scaleup: {state_label(status)}", None, False),
             MenuRow("Open dashboard", "open", status.dashboard == "running")]
     if status.loop == "running":
-        rows.append(MenuRow("Stop Sellbird", "stop_loop", up))
+        rows.append(MenuRow("Stop Scaleup", "stop_loop", up))
     else:
-        rows.append(MenuRow("Start Sellbird", "start_loop", up))
+        rows.append(MenuRow("Start Scaleup", "start_loop", up))
     if status.sending_paused:
         rows.append(MenuRow("Resume sending", "resume_sending", up))
     else:
@@ -271,11 +271,11 @@ def menu_items(status: TrayStatus, autostart_on: bool) -> list[MenuRow]:
     if status.dashboard == "stopped":
         rows.append(MenuRow("Start the dashboard", "start_dashboard", True))
     rows.append(MenuRow("Start at login", "toggle_autostart", True, checked=autostart_on))
-    rows.append(MenuRow("Quit (Sellbird keeps running)" if up else "Quit", "quit", True))
+    rows.append(MenuRow("Quit (Scaleup keeps running)" if up else "Quit", "quit", True))
     return rows
 
 
-# The Sellbird swallow, from sellbird/web/sellbird-mark.svg (viewBox 0 0 1040 640).
+# The Scaleup swallow, from sellbird/web/sellbird-mark.svg (viewBox 0 0 1040 640).
 BIRD_PATH = ("M83 0C246 47 417 91 562 157C676 209 759 258 744 314C813 257 896 239 954 301"
              "L1034 324L944 359C837 473 731 548 563 524C506 516 464 513 427 519L0 631L407 406"
              "L224 213L555 300L420 428L663 315L630 281C407 229 264 237 83 0Z")
@@ -338,7 +338,7 @@ MENUBAR_PT = (31, 18)
 
 
 def draw_icon(state: str, dark: bool, width: int, height: int):
-    """The Sellbird swallow filling a width x height pixel image, with a dot
+    """The Scaleup swallow filling a width x height pixel image, with a dot
     in the state's color tucked under the wing. Drawn at 4x and shrunk, so
     edges stay smooth at any size."""
     from PIL import Image, ImageDraw
@@ -475,7 +475,7 @@ class TrayApp:
         def show():
             if self.icon is not None:
                 try:
-                    self.icon.notify(message, "Sellbird")
+                    self.icon.notify(message, "Scaleup")
                 except Exception:
                     logger.debug("Notification not shown")
         self._ui(show)
@@ -557,7 +557,7 @@ def run_tray(data_dir: Path, port: int | None = None, *,
     except ImportError:
         raise TrayUnavailable(
             "The menu-bar icon runs on macOS and Windows. On Linux, run "
-            "`sellbird dashboard` and `sellbird run` in a terminal or as services.") from None
+            "`scaleup dashboard` and `scaleup run` in a terminal or as services.") from None
 
     from sellbird.pidfile import hold_loop_lock, release_loop_lock
 
@@ -590,7 +590,7 @@ def run_tray(data_dir: Path, port: int | None = None, *,
             if refresh_every:
                 threading.Thread(target=refresher, daemon=True).start()
 
-        icon = pystray.Icon("sellbird", icon=make_icon("stopped"), title="Sellbird",
+        icon = pystray.Icon("sellbird", icon=make_icon("stopped"), title="Scaleup",
                             menu=pystray.Menu(app.menu_items))
         _sharp_on_retina(icon)
         app.icon = icon

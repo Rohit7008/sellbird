@@ -5,11 +5,11 @@ One small vocabulary for the whole product: a person is in exactly one
 the hosted pipeline and outbound webhook events all read these two fields,
 so they are defined once, here.
 
-Stages move in two ways. Sellbird moves a person forward when something
+Stages move in two ways. Scaleup moves a person forward when something
 happens (a reply, a booking, an opt-out); those moves never go backwards and
 never undo a decision a person made. You, or your agent on your behalf, can
 set any stage at any time: "proposal" and "won" only ever come from you,
-because Sellbird cannot see a proposal go out or a deal close.
+because Scaleup cannot see a proposal go out or a deal close.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ STAGE_LABELS = {
     "new": "New", "talking": "Talking", "meeting_booked": "Meeting booked",
     "proposal": "Proposal", "won": "Won", "lost": "Lost",
 }
-# How far along a stage is, for moves Sellbird makes itself.
+# How far along a stage is, for moves Scaleup makes itself.
 _RANK = {"new": 0, "talking": 1, "meeting_booked": 2, "proposal": 3, "won": 4}
 
 # Where a person came from. The engine finds people by cold outreach and by
@@ -55,10 +55,10 @@ def clean_source(value) -> str:
 
 
 def automatic_move_allowed(current: str, target: str) -> bool:
-    """May Sellbird, on its own, move someone from ``current`` to ``target``?
+    """May Scaleup, on its own, move someone from ``current`` to ``target``?
 
     Forward only. Nobody leaves "won" or "lost" without a person saying so,
-    and Sellbird never claims a proposal or a win."""
+    and Scaleup never claims a proposal or a win."""
     current = clean_stage(current) or "new"
     target = clean_stage(target)
     if not target or target == current or current in ("won", "lost"):

@@ -178,7 +178,7 @@ async def test_an_answer_waits_for_approval_even_on_autopilot(state):
     assert (await leads.queue_answer(state, Auto, other["lead_id"], body="Hello Lee."))["status"] == "approved"
 
 
-# ── form emails in the inbox Sellbird reads ──
+# ── form emails in the inbox Scaleup reads ──
 
 def _form_handler(state, messages, **inbound):
     provider = FakeProvider()

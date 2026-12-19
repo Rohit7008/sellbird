@@ -1,4 +1,4 @@
-"""Tests for the optional Precleared step in `sellbird setup`: off unless the
+"""Tests for the optional Precleared step in `scaleup setup`: off unless the
 user says yes, saved answers are the defaults when setup is re-run, a free key
 can be had for an email address, a pasted key is read with hidden input, no
 key is ever printed, and other settings are kept. No network: the free-key
@@ -86,7 +86,7 @@ def saved(path) -> dict:
 
 
 def finish(wizard):
-    """Write .env and sellbird.yaml the way the end of `sellbird setup` does."""
+    """Write .env and sellbird.yaml the way the end of `scaleup setup` does."""
     if not wizard.config:
         wizard.config = {"channels": {"email": {"max_daily_sends": 50}}}
     wizard._write_env()
@@ -423,15 +423,15 @@ def test_a_blank_address_skips_to_pasting_a_key(files, monkeypatch, capsys):
     finish(wizard)
 
     assert asked.questions[-1].secret is True  # the paste question came next
-    assert "sellbird precleared-key" in capsys.readouterr().out
+    assert "scaleup precleared-key" in capsys.readouterr().out
     assert saved(files.config)["enabled"] is True
 
 
-# ── setup saves to the file Sellbird reads, and says when it couldn't ──
+# ── setup saves to the file Scaleup reads, and says when it couldn't ──
 
 @pytest.fixture
 def trained(files):
-    """`sellbird train` wrote sellbird.local.yaml, which wins over sellbird.yaml."""
+    """`scaleup train` wrote sellbird.local.yaml, which wins over sellbird.yaml."""
     local = files.config.with_name("sellbird.local.yaml")
     shutil.copy(files.config, local)
     files.local = local

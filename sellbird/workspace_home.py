@@ -1,4 +1,4 @@
-"""The Home: every path and mode one Sellbird workspace needs.
+"""The Home: every path and mode one Scaleup workspace needs.
 
 One process can serve many homes (a server running several workspaces, each
 with its own files and database). The current home
@@ -120,7 +120,7 @@ LOCAL_ONLY: dict[str, str] = {
     "local_training": "training through the Claude or Codex CLI on this computer",
     "local_discovery": "discovery runs started from this computer's dashboard",
     "desktop": "the menu-bar app and starting at login",
-    "mcp_install": "adding Sellbird to this computer's coding-agent config",
+    "mcp_install": "adding Scaleup to this computer's coding-agent config",
     "env_settings": "editing this install's .env file",
     "process_logs": "this computer's process log",
     "demo_vendors": "the offline demo vendors",
@@ -135,9 +135,9 @@ class NotOnHosted(Exception):
         what = LOCAL_ONLY.get(feature)
         self.payload = {
             "error": "not_on_hosted",
-            "message": (f"This runs only on your own computer ({what}). Hosted Sellbird does "
+            "message": (f"This runs only on your own computer ({what}). Hosted Scaleup does "
                         "this on the server instead." if what else
-                        "This runs only on your own computer, not on hosted Sellbird."),
+                        "This runs only on your own computer, not on hosted Scaleup."),
         }
 
 

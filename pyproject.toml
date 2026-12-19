@@ -51,6 +51,8 @@ Issues = "https://github.com/ethanplusai/sellbird/issues"
 Changelog = "https://github.com/ethanplusai/sellbird/blob/main/CHANGELOG.md"
 
 [project.scripts]
+scaleup = "sellbird.cli:main"
+# Old command name, kept so existing installs and services keep working.
 sellbird = "sellbird.cli:main"
 # The old name, kept for a while so existing installs keep working (harvey/).
 harvey = "harvey.cli:main"

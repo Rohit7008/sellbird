@@ -1,4 +1,4 @@
-"""`sellbird setup` with manual product entry: the answers must reach sellbird.yaml
+"""`scaleup setup` with manual product entry: the answers must reach sellbird.yaml
 even though the repo already ships one, and the summary's "Product trained"
 tick must reflect them. All data is fictional."""
 

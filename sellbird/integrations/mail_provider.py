@@ -1,6 +1,6 @@
-"""Mail provider abstraction — Sellbird owns its sending, Instantly optional.
+"""Mail provider abstraction — Scaleup owns its sending, Instantly optional.
 
-A MailProvider gives Sellbird full inbox control: send, read replies,
+A MailProvider gives Scaleup full inbox control: send, read replies,
 thread. Two native providers ship:
 
 - ``gmail``  — a Google Workspace / Gmail mailbox via the Gmail REST API
@@ -156,7 +156,7 @@ def strip_quoted_reply(body: str) -> str:
     below it is ">"-marked (inline answers); when it isn't, everything from
     it on is the quote. An Outlook From:/Sent: block cuts the rest. Never
     returns nothing for a non-empty reply. The Handler also drops any line
-    that repeats what Sellbird sent, which catches quotes no header marks.
+    that repeats what Scaleup sent, which catches quotes no header marks.
     """
     text = (body or "").replace("\r\n", "\n")
     cut = len(text)
@@ -183,7 +183,7 @@ def looks_like_bounce(from_email: str, subject: str) -> bool:
 
 
 class MailProvider(ABC):
-    """A mailbox Sellbird can send from and read replies out of."""
+    """A mailbox Scaleup can send from and read replies out of."""
 
     # Whether send_email can add custom headers (List-Unsubscribe and such).
     carries_headers = False

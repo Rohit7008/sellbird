@@ -2,19 +2,19 @@
 
 A playbook is a markdown file that tells your own agent how to write one
 kind of post: what it is for, which platforms it suits, how often, and what
-a good one looks like. Sellbird ships a few (``skills/social_*.md``); add
+a good one looks like. Scaleup ships a few (``skills/social_*.md``); add
 your own by dropping a file with the same shape into your skills folder.
 
-What Sellbird does: remembers which playbooks you switched on, keeps every
+What Scaleup does: remembers which playbooks you switched on, keeps every
 drafted post, and holds each one until you approve it.
 
-What Sellbird does not do: post. It stores no social login and talks to no
+What Scaleup does not do: post. It stores no social login and talks to no
 social network. An approved post goes out one of two ways, both yours: you
-copy it and post it, or the agent you drive Sellbird with posts it through
+copy it and post it, or the agent you drive Scaleup with posts it through
 an account you connected to that agent. Either way the post is marked as
 posted afterwards.
 
-The approval is a record, not a lock on someone else's tool: Sellbird cannot
+The approval is a record, not a lock on someone else's tool: Scaleup cannot
 stop an agent with its own social connection from posting. It gives the
 agent no way to approve a post, refuses to mark an unapproved one as posted,
 and tells it (``skills/posting_to_social.md``) to post only the exact text
@@ -46,7 +46,7 @@ def _now() -> str:
 
 
 def _folders() -> list[Path]:
-    """Your skills folder first, then the copies Sellbird ships."""
+    """Your skills folder first, then the copies Scaleup ships."""
     from sellbird.home import bundled_defaults
     from sellbird.workspace_home import current_home
 

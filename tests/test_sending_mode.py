@@ -265,7 +265,7 @@ async def test_off_mid_cycle_stops_what_this_cycle_queues_and_sends(state, yaml_
     from tests.test_outbox_native import FakeProvider
     from sellbird.agents.sender import Sender
     set_require_approval(False, yaml_file)
-    config = load_config(str(yaml_file))                 # what `sellbird run` holds
+    config = load_config(str(yaml_file))                 # what `scaleup run` holds
     assert config.channels.email.require_approval is False
     row = await _row(state, "approved")                  # queued on autopilot
     set_require_approval(True, yaml_file)                # the click, mid-cycle

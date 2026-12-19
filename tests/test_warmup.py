@@ -1,4 +1,4 @@
-"""Warmup: the cold-email ramp for a new domain, and `sellbird warmup`'s
+"""Warmup: the cold-email ramp for a new domain, and `scaleup warmup`'s
 read-only deliverability checks.
 
 Based on community PR #18 by Tariz Shahid.

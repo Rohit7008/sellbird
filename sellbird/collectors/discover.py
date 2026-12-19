@@ -282,7 +282,7 @@ def is_junk(domain: str, name: str = "") -> bool:
 # the settings table: a given city is looked up once, ever.
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
-# overpass-api.de answers 406 to the upstream Sellbird name, so this fork sends its own.
+# overpass-api.de answers 406 to the upstream Scaleup name, so this fork sends its own.
 GEOCODE_UA = "Scaleup/0.1 (+https://github.com/Rohit7008/sellbird)"
 
 
@@ -396,7 +396,7 @@ class DiscoveryQuery:
 
 
 # DataForSEO names places "Denver,Colorado,United States" — full state name,
-# no spaces after commas. Sellbird's geography is written the way people write
+# no spaces after commas. Scaleup's geography is written the way people write
 # it ("Denver, CO"), so US state abbreviations are expanded here. Anything
 # else passes through with its commas tightened; a name DataForSEO doesn't
 # know comes back as a task error, which the run reports.
@@ -545,7 +545,7 @@ class DataForSEOListings(DiscoveryProvider):
     free_tier = "$1 signup credit; $50 minimum deposit to go live"
     signup_url = recommended_link("dataforseo")
     env_keys = ("dataforseo_login", "dataforseo_password")
-    caveat = "No email addresses. Sellbird resolves those in a later stage."
+    caveat = "No email addresses. Scaleup resolves those in a later stage."
 
     TASK_COST = 0.012
     ITEM_COST = 0.00036
@@ -737,7 +737,7 @@ class DataForSEOMaps(DataForSEOSerp):
              "business's map position, rating, category and claimed status, "
              "including businesses with no website at all.")
     cost_note = "$0.002 per search of up to 100 results (Live)"
-    caveat = ("Map rank depends heavily on where the searcher stands; Sellbird "
+    caveat = ("Map rank depends heavily on where the searcher stands; Scaleup "
               "searches from the city centre at city zoom. Treat it as 'when we "
               "searched from downtown', not an absolute position.")
 
@@ -874,7 +874,7 @@ class TinyFish(DiscoveryProvider):
     free_tier = "free with a key, no card: 30 searches a minute, 500 an hour"
     signup_url = "https://agent.tinyfish.ai/api-keys"
     env_keys = ("tinyfish_api_key",)
-    caveat = ("Needs TINYFISH_API_KEY in .env. Sellbird paces itself to 30 searches "
+    caveat = ("Needs TINYFISH_API_KEY in .env. Scaleup paces itself to 30 searches "
               "a minute; a depth-30 phrase is 3 searches, so about 160 phrases an "
               "hour fit in the 500. No SERP_RANK: use Serper or DataForSEO SERP "
               "for rank signals.")
@@ -1791,7 +1791,7 @@ async def run_discovery(
     if not confirmed:
         report.errors.append(
             "no signals confirmed. Confirm signals first (dashboard → Signals, "
-            "or `sellbird signals --confirm free`) or discovery has nothing to record")
+            "or `scaleup signals --confirm free`) or discovery has nothing to record")
         report.stopped = "no confirmed signals"
         return report
 

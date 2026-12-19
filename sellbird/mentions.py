@@ -1,7 +1,7 @@
 """Brand mentions: find where people talk about you, a competitor, or the
 thing you sell, and turn what is found into something you can act on.
 
-Sellbird runs on your own computer, so this works by checking in: every few
+Scaleup runs on your own computer, so this works by checking in: every few
 hours it searches for each term you watch and keeps what is new. It never
 posts, likes, follows or signs in to a social account. A reply is a draft
 for you to copy and post from your own account.
@@ -20,7 +20,7 @@ Sources, and what each needs (``SOURCES``):
                   search engine has indexed from social sites), through your
                   Serper key (paid for with credits) or TinyFish key (free).
 
-Sellbird does not scrape Instagram, TikTok, X, Facebook or LinkedIn, and does
+Scaleup does not scrape Instagram, TikTok, X, Facebook or LinkedIn, and does
 not read review sites directly: their terms forbid it. The ``web`` source
 finds only what a search engine already shows from them.
 
@@ -306,7 +306,7 @@ async def check(state, config, *, env=None, allow_paid: bool = True, client=None
     try:
         for key in settings.sources:
             if key not in _FETCHERS:
-                report["problems"].append(f"{key}: not a source Sellbird knows")
+                report["problems"].append(f"{key}: not a source Scaleup knows")
                 continue
             if not source_ready(key, env):
                 report["skipped"].append(f"{SOURCES[key]['label']}: no key")
@@ -377,7 +377,7 @@ async def add_watch(state, term: str, kind: str = "brand", *, by: str = "you") -
     if len(term) < 3:
         return {"success": False, "message": "A term to watch needs at least three characters."}
     if len(await state.get_mention_watches()) >= MAX_WATCHES:
-        return {"success": False, "message": f"{MAX_WATCHES} terms is the most Sellbird watches. Remove one first."}
+        return {"success": False, "message": f"{MAX_WATCHES} terms is the most Scaleup watches. Remove one first."}
     watch_id = await state.add_mention_watch(term, kind, active=by != "agent", added_by=by)
     if watch_id is None:
         return {"success": False, "message": "That term is already on the list."}
@@ -390,7 +390,7 @@ async def add_watch(state, term: str, kind: str = "brand", *, by: str = "you") -
 
 async def update(state, mention_id: str, *, kind=None, note=None, reply=None, by: str = "you") -> dict:
     """Sort a mention, write a note on it, or draft the reply. The reply is
-    text to copy: Sellbird has no way to post it."""
+    text to copy: Scaleup has no way to post it."""
     mention = await state.get_mention(mention_id)
     if mention is None:
         return {"success": False, "message": "There is no such mention."}
@@ -408,7 +408,7 @@ async def update(state, mention_id: str, *, kind=None, note=None, reply=None, by
     if not fields:
         return {"success": False, "message": "Nothing to change."}
     await state.update_mention(mention_id, **fields)
-    return {"success": True, "message": "Saved. A reply is a draft to copy; Sellbird never posts."
+    return {"success": True, "message": "Saved. A reply is a draft to copy; Scaleup never posts."
             if "reply" in fields else "Saved."}
 
 

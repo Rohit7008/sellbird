@@ -1,4 +1,4 @@
-"""Sellbird's hard writing rules: what they catch, what they leave alone,
+"""Scaleup's hard writing rules: what they catch, what they leave alone,
 and that the Writer, the Sender and the Outbox editor all enforce them."""
 
 from types import SimpleNamespace

@@ -1,4 +1,4 @@
-"""Keep credentials out of Sellbird's log.
+"""Keep credentials out of Scaleup's log.
 
 Some vendors take the API key in the query string (Hunter, Reoon,
 ZeroBounce), and httpx logs every request URL at INFO. A log the dashboard

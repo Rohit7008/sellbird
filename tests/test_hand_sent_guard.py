@@ -1,7 +1,7 @@
-"""Sellbird never emails someone the user already emailed by hand.
+"""Scaleup never emails someone the user already emailed by hand.
 
 Marking a prospect sent from the dashboard leaves a durable marker. Whatever
-Sellbird staged before, during or after that (the Writer's personal draft, the
+Scaleup staged before, during or after that (the Writer's personal draft, the
 Sender's template staging, a mailbox connected later) must not go out.
 """
 

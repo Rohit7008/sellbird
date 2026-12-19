@@ -1,6 +1,6 @@
 """Dashboard API for the signal-confirmation gate, cohorts, and Today.
 
-These cover the contract the UI depends on: Sellbird proposes signals, nothing
+These cover the contract the UI depends on: Scaleup proposes signals, nothing
 is collected until a human confirms, and a confirmed set becomes a cohort
 query rather than a static list.
 """
@@ -37,7 +37,7 @@ def client(monkeypatch):
 
 
 def test_signals_seed_as_proposed_not_confirmed(client):
-    """Sellbird proposes. Nothing is live until a human says so."""
+    """Scaleup proposes. Nothing is live until a human says so."""
     data = client.get("/api/signals").json()
     assert data["total"] == len(SIGNAL_CATALOG)
     assert data["summary"]["proposed"] == len(SIGNAL_CATALOG)
@@ -292,7 +292,7 @@ def test_static_route_refuses_to_escape_the_web_directory(client):
 
 
 def test_cost_notes_are_machine_classifiable():
-    """`sellbird signals --confirm free` and the dashboard's green/amber cost
+    """`scaleup signals --confirm free` and the dashboard's green/amber cost
     chip both key off the cost note. A signal that costs credits must not
     read as free — that is how someone accidentally turns on paid collection.
     """

@@ -76,14 +76,14 @@ def test_the_docs_carry_the_current_links_and_the_disclosure(name):
         if service.affiliate:
             assert text.count(domain + "/") - text.count("dev." + domain) - text.count("api." + domain) \
                 - text.count("lynx-api." + domain) == text.count(service.url), (name, key)
-    if name != "CLAUDE.md":     # CLAUDE.md sends the agent to `sellbird recommended` instead
+    if name != "CLAUDE.md":     # CLAUDE.md sends the agent to `scaleup recommended` instead
         for key in ("reoon", "zerobounce", "hunter", "dataforseo"):
             assert rec.link(key) in text, (name, key)
 
 
 def test_claude_md_tells_the_agent_how_to_recommend():
     text = _text("CLAUDE.md")
-    assert "sellbird recommended" in text and "(affiliate link)" in text
+    assert "scaleup recommended" in text and "(affiliate link)" in text
     assert "one service per job" in text
 
 

@@ -91,7 +91,7 @@ async def test_no_dashboard_file_means_not_running(core):
     client, transport, data = core
     (data / dashboard_instance.INFO_NAME).unlink()
     out = await _call(_server(client), "today")
-    assert out["ok"] is False and "sellbird dashboard" in out["message"]
+    assert out["ok"] is False and "scaleup dashboard" in out["message"]
     assert transport.requests == []
 
 
@@ -152,7 +152,7 @@ def test_the_allowlist_is_reads_estimates_pause_and_offer_proposals_only():
                      "/api/mentions/watches", "/api/mentions/check",
                      "/api/mentions/(?!watches$|check$)[^/]+", "/api/mentions/(?!watches/)[^/]+/lead",
                      # A social post is a draft the user approves; "posted" only records one
-                     # they approved. Sellbird posts nothing.
+                     # they approved. Scaleup posts nothing.
                      "/api/social/posts", "/api/social/posts/[^/]+/posted",
                      # A one-use sign-in link for the agent's browser pane: never the token.
                      "/api/pane/code",

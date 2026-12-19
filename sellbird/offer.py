@@ -1,8 +1,8 @@
-"""Design the first-email offer with Sellbird (the dashboard's "Your offer").
+"""Design the first-email offer with Scaleup (the dashboard's "Your offer").
 
 Every first email ends by offering ``product.offer.entry``: something free and
 useful the sender can really deliver. The offer is the sender's call, so
-Sellbird helps design it instead of picking it alone:
+Scaleup helps design it instead of picking it alone:
 
 - ``suggest_offers`` asks the brain for a few offers that fit the product,
   each paired with the finding about a prospect that makes it the obvious
@@ -38,7 +38,7 @@ A first email names one finding about the prospect (where they rank on Google,
 what their website lacks, a role they're hiring for, their reviews), says what
 that costs them, and ends by offering one free, useful thing as the next step to
 fix it. Suggest {n} offers for this business. Each must be:
-- tied to a finding Sellbird can really see about a prospect (search rank, the
+- tied to a finding Scaleup can really see about a prospect (search rank, the
   website, job posts, reviews, tools on the site, funding news);
 - specific and valuable on its own, so saying yes costs nothing ("a written plan
   for getting you onto page one", "a mockup of your homepage with online
@@ -162,7 +162,7 @@ def save_offer(config_file: Path, entry: str, ideas: list[str] | None = None) ->
     return config_file
 
 
-# ── Your company: everything Sellbird writes from, in one place ──────────
+# ── Your company: everything Scaleup writes from, in one place ──────────
 
 PROPOSED_KEY = "offer_proposed"
 
@@ -250,7 +250,7 @@ def save_company(config_file: Path, section: str, fields: dict) -> dict:
     else:
         target = data.setdefault(section, {})
     if not isinstance(target, dict):
-        raise ValueError(f"{section} in {config_file.name} isn't a section Sellbird can edit")
+        raise ValueError(f"{section} in {config_file.name} isn't a section Scaleup can edit")
     target.update(cleaned)
     config_file.with_name(config_file.name + ".bak").write_text(raw, encoding="utf-8")
     config_file.write_text(yaml.safe_dump(data, default_flow_style=False, sort_keys=False,

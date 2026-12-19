@@ -88,7 +88,7 @@ def test_sellbird_moves_people_forward_and_never_back(state):
     run(state.update_prospect_status("p1", "replied"))
     assert _sql(state.db_path, "SELECT stage FROM prospects WHERE id = 'p1'") == [("talking",)]
     assert run(state.set_stage("p1", "new")) is None                 # not backwards
-    assert run(state.set_stage("p1", "won")) is None                 # Sellbird never claims a win
+    assert run(state.set_stage("p1", "won")) is None                 # Scaleup never claims a win
     assert run(state.set_stage("p1", "proposal")) is None
     change = run(state.set_stage("p1", "proposal", by="you", reason="sent the quote", manual=True))
     assert (change["from"], change["to"], change["by"]) == ("talking", "proposal", "you")

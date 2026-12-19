@@ -1,6 +1,6 @@
 """Texts through your own Twilio account.
 
-Sellbird registers no numbers of its own: you connect the Twilio account that
+Scaleup registers no numbers of its own: you connect the Twilio account that
 already carries your number and its carrier registration (A2P 10DLC in the
 US), and messages go out as you. Three values in ``.env``:
 
@@ -10,7 +10,7 @@ US), and messages go out as you. Three values in ``.env``:
 
 Only two calls are made: send one message, and list messages that arrived.
 Inbound texts are *polled*, not pushed, so nothing has to be reachable from
-the internet: a locally running Sellbird reads them the same way it reads a
+the internet: a locally running Scaleup reads them the same way it reads a
 mailbox. Whether a text may be sent at all is not decided here; see
 ``sellbird.consent`` and ``sellbird.texting``.
 """

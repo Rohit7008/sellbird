@@ -1,11 +1,11 @@
-"""`sellbird mcp install|uninstall [claude|codex]`: register the MCP server with
+"""`scaleup mcp install|uninstall [claude|codex]`: register the MCP server with
 the user's coding agent.
 
 These are the user's own config files, shared with everything else they run,
 so the rules are strict:
 
 - Show the exact change first, and apply it only on a yes (or `--yes`).
-- Touch only our entry. A server named Sellbird that this command didn't
+- Touch only our entry. A server named Scaleup that this command didn't
   write is refused and nothing changes. In Codex's TOML "ours" is proven by
   the marker comment just above our table.
 - Files: back up, write a temp file, atomic replace, re-read and verify that
@@ -13,7 +13,7 @@ so the rules are strict:
 - Claude Code: the `claude` CLI does the writing when it exists (Claude Code
   rewrites ~/.claude.json while it runs). Detection always reads the file,
   because `claude mcp get` prints human text, not data.
-- Codex is touched only by an explicit `sellbird mcp install codex`. Sellbird's
+- Codex is touched only by an explicit `scaleup mcp install codex`. Scaleup's
   own Codex brain keeps its private CODEX_HOME; nothing here touches it.
 
 The entry holds no token: the MCP server reads the agent token from the home
@@ -38,8 +38,8 @@ from sellbird.paths import HOME_ENV, PROJECT_ROOT
 from sellbird.workspace_home import NotOnHosted, require_self_hosted
 
 SERVER_NAME = "sellbird"
-CODEX_MARKER = ("# Added by Sellbird (sellbird mcp install). "
-                "Remove with: sellbird mcp uninstall codex")
+CODEX_MARKER = ("# Added by Scaleup (scaleup mcp install). "
+                "Remove with: scaleup mcp uninstall codex")
 
 CLIENT_NAMES = {"claude": "Claude Code", "claude_desktop": "Claude desktop", "codex": "Codex"}
 RESTART_CLAUDE = "If Claude Code is open, restart it."
@@ -49,10 +49,10 @@ RESTART_DESKTOP = ("Quit Claude desktop completely (Cmd+Q on a Mac, File > Exit 
 REFUSE_NO_CLAUDE = ("Claude Code isn't installed here (no `claude` command "
                     "and no ~/.claude.json).")
 REFUSE_BAD_JSON = "~/.claude.json isn't valid JSON, so it was left alone."
-REFUSE_FOREIGN_CLAUDE = ("~/.claude.json already has a Sellbird server that this "
+REFUSE_FOREIGN_CLAUDE = ("~/.claude.json already has a Scaleup server that this "
                          "command didn't add. Edit it yourself, or remove it and run this again.")
 REFUSE_BAD_TOML = "~/.codex/config.toml isn't valid TOML, so it was left alone."
-REFUSE_FOREIGN_CODEX = ("~/.codex/config.toml already has a Sellbird server that this "
+REFUSE_FOREIGN_CODEX = ("~/.codex/config.toml already has a Scaleup server that this "
                         "command didn't add. Edit it yourself, or remove it and run this again.")
 VERIFY_FAILED = "The change didn't check out, so your original file was restored."
 NOT_TTY = "Nothing was changed. Re-run with --yes to apply."
@@ -61,13 +61,13 @@ CODEX_LABEL = "~/.codex/config.toml"
 DESKTOP_LABEL = "claude_desktop_config.json"
 REFUSE_NO_DESKTOP = "Claude desktop isn't installed here (no Claude settings folder)."
 REFUSE_BAD_DESKTOP_JSON = "Claude desktop's claude_desktop_config.json isn't valid JSON, so it was left alone."
-REFUSE_FOREIGN_DESKTOP = ("Claude desktop's claude_desktop_config.json already has a Sellbird server "
+REFUSE_FOREIGN_DESKTOP = ("Claude desktop's claude_desktop_config.json already has a Scaleup server "
                           "that this command didn't add. Edit it yourself, or remove it and run this again.")
 
 
 def _symlink_refusal(label: str) -> str:
     return (f"{label} is a symlink, so it was left alone. Add the entry to the file it "
-            f"points to yourself (sellbird mcp install --print shows it).")
+            f"points to yourself (scaleup mcp install --print shows it).")
 
 
 def _unreadable(label: str, err: OSError) -> str:
@@ -94,19 +94,19 @@ class PlannedChange:
     argv: tuple[str, ...] = ()
     pre_argv: tuple[str, ...] = ()
     # The entry being replaced, as JSON: a failed `claude mcp` add puts it
-    # back, and `sellbird connect` warns when it used another folder.
+    # back, and `scaleup connect` warns when it used another folder.
     old_json: str = ""
 
 
 def server_entry() -> dict:
     # -P: the client's working folder never goes on sys.path, so a `sellbird/`
-    # folder there (a Sellbird checkout) can't stand in for this package.
+    # folder there (a Scaleup checkout) can't stand in for this package.
     return {"command": sys.executable, "args": ["-P", "-m", "sellbird", "mcp"],
             "env": {HOME_ENV: str(PROJECT_ROOT)}}
 
 
 def is_ours(entry) -> bool:
-    """Launched as `python [-P] -m sellbird mcp` or `sellbird mcp`: written by this command."""
+    """Launched as `python [-P] -m scaleup mcp` or `scaleup mcp`: written by this command."""
     if not isinstance(entry, dict):
         return False
     args = entry.get("args") or []
@@ -224,7 +224,7 @@ def plan_uninstall_claude(*, home: Path, which=shutil.which,
     current = doc.get("mcpServers", {}).get(SERVER_NAME)
     if current is None:
         return PlannedChange("claude", "none", path, "",
-                             "Sellbird isn't set up for Claude Code; nothing to remove.")
+                             "Scaleup isn't set up for Claude Code; nothing to remove.")
     if not is_ours(current):
         return PlannedChange("claude", "refuse", path, "", REFUSE_FOREIGN_CLAUDE)
     if claude:
@@ -324,7 +324,7 @@ def plan_uninstall_claude_desktop(*, env: Mapping[str, str], home: Path,
     current = doc.get("mcpServers", {}).get(SERVER_NAME)
     if current is None:
         return PlannedChange("claude_desktop", "none", path, "",
-                             "Sellbird isn't set up for Claude desktop; nothing to remove.")
+                             "Scaleup isn't set up for Claude desktop; nothing to remove.")
     if not is_ours(current):
         return PlannedChange("claude_desktop", "refuse", path, "", REFUSE_FOREIGN_DESKTOP)
     return PlannedChange("claude_desktop", "remove", path, _claude_entry_preview(current, None),
@@ -429,7 +429,7 @@ def plan_uninstall_codex(*, env: Mapping[str, str], home: Path) -> PlannedChange
         return PlannedChange("codex", "refuse", path, "", refusal)
     if (doc.get("mcp_servers") or {}).get(SERVER_NAME) is None:
         return PlannedChange("codex", "none", path, "",
-                             "Sellbird isn't set up for Codex; nothing to remove.")
+                             "Scaleup isn't set up for Codex; nothing to remove.")
     block = _our_block(text or "")
     if block is None:
         return PlannedChange("codex", "refuse", path, "", REFUSE_FOREIGN_CODEX)
@@ -657,9 +657,9 @@ def _apply_cli(change: PlannedChange, runner, now: datetime, *, expect_absent: b
             _run_cli(_claude_cli_argv(change.argv[0], "add", json.loads(change.old_json)),
                      runner)
         except InstallError:
-            raise InstallError("The old Sellbird entry was removed and the new one "
+            raise InstallError("The old Scaleup entry was removed and the new one "
                                f"couldn't be added ({add_failed})." + _kept_at(backup))
-        raise InstallError(f"{add_failed}. Your previous Sellbird entry was put back.")
+        raise InstallError(f"{add_failed}. Your previous Scaleup entry was put back.")
     doc, refusal = _read_claude(change.path)
     entry = (doc or {}).get("mcpServers", {}).get(SERVER_NAME)
     # An unreadable file afterwards proves nothing, even for a remove.
@@ -676,8 +676,8 @@ def apply_change(change: PlannedChange, *, runner=subprocess.run, now: datetime)
     if change.action == "none":
         return change.reason or f"Already set up for {name}."
     removing = change.action == "remove" or (change.argv[2:3] == ("remove",))
-    done = (f"Removed Sellbird from {name}." if removing
-            else f"Added Sellbird to {name}.")
+    done = (f"Removed Scaleup from {name}." if removing
+            else f"Added Scaleup to {name}.")
     if change.action == "cli":
         _apply_cli(change, runner, now, expect_absent=removing)
         return f"{done} Start a new Claude Code session to use it."
@@ -695,7 +695,7 @@ def print_config() -> str:
     return "\n\n".join([
         json.dumps({"mcpServers": {SERVER_NAME: entry}}, indent=2),
         render_codex_block(entry).rstrip("\n"),
-        (f"Any other MCP client: command {entry['command']}, args -P -m sellbird mcp, "
+        (f"Any other MCP client: command {entry['command']}, args -P -m scaleup mcp, "
          f"env {HOME_ENV}={entry['env'][HOME_ENV]}"),
     ])
 
@@ -712,7 +712,7 @@ def run_command(action: str, client: str | None, *, print_only: bool = False,
                 runner=subprocess.run, isatty: Callable[[], bool] | None = None,
                 ask: Callable[[str], str] = input, out: Callable[[str], None] = print,
                 now: datetime | None = None) -> int:
-    """`sellbird mcp install|uninstall [claude|codex]`. Returns the exit code.
+    """`scaleup mcp install|uninstall [claude|codex]`. Returns the exit code.
 
     With no client only Claude Code is touched; Codex needs `codex` spelled
     out, and gets a one-line hint when it's installed.
@@ -740,10 +740,10 @@ def run_command(action: str, client: str | None, *, print_only: bool = False,
         change = plan(env=env, home=home)
 
     if client is None and _codex_detected(which, env, home):
-        verb = "add Sellbird to it too" if action == "install" else \
-            "remove Sellbird from it too"
-        hint = (f"Codex found. To {verb}, run: sellbird mcp {action} codex "
-                "(or sellbird connect for every agent here)")
+        verb = "add Scaleup to it too" if action == "install" else \
+            "remove Scaleup from it too"
+        hint = (f"Codex found. To {verb}, run: scaleup mcp {action} codex "
+                "(or scaleup connect for every agent here)")
     else:
         hint = ""
 

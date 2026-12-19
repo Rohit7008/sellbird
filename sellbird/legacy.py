@@ -1,6 +1,6 @@
-"""Carrying an install over from Harvey, Sellbird's old name.
+"""Carrying an install over from Harvey, Scaleup's old name.
 
-People run Sellbird from a clone and update with ``git pull``. A clone made
+People run Scaleup from a clone and update with ``git pull``. A clone made
 while the project was called Harvey has its own files under the old names
 (``harvey.local.yaml``, ``data/harvey.db`` and its log), and may set
 ``HARVEY_*`` environment variables. This module moves those across once,
@@ -34,7 +34,7 @@ FILES = [
     ("data/harvey.log", "data/sellbird.log"),
 ]
 OLD_PID = "data/harvey.pid"
-# Left when files moved, so the dashboard can say "Harvey is now Sellbird" once,
+# Left when files moved, so the dashboard can say "Harvey is now Scaleup" once,
 # for people who only ever open the dashboard and never see the terminal.
 WELCOME = "data/renamed-from-harvey"
 ENV_PREFIX_OLD, ENV_PREFIX_NEW = "HARVEY_", "SELLBIRD_"
@@ -69,7 +69,7 @@ def migrate_files(root: Path = PROJECT_ROOT) -> list[str]:
     pid = _old_process_running(root)
     if pid:
         return [f"Harvey is still running here (process {pid}). Stop it, then run "
-                f"Sellbird again to move its files over."]
+                f"Scaleup again to move its files over."]
     notes = []
     for old, new in pending:
         # Forward slashes on every OS, so the notes read the same as the docs.
@@ -99,7 +99,7 @@ def migrate_files(root: Path = PROJECT_ROOT) -> list[str]:
 def _leave_welcome(root: Path) -> None:
     try:
         (root / WELCOME).parent.mkdir(parents=True, exist_ok=True)
-        (root / WELCOME).write_text("Harvey's files moved to Sellbird's names. "
+        (root / WELCOME).write_text("Harvey's files moved to Scaleup's names. "
                                     "The dashboard says so once, then deletes this.\n",
                                     encoding="utf-8")
     except OSError:
@@ -107,7 +107,7 @@ def _leave_welcome(root: Path) -> None:
 
 
 def welcome_pending(root: Path | None = None) -> bool:
-    """True until the dashboard's "Harvey is now Sellbird" notice is dismissed."""
+    """True until the dashboard's "Harvey is now Scaleup" notice is dismissed."""
     return ((root or PROJECT_ROOT) / WELCOME).exists()
 
 

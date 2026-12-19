@@ -172,7 +172,7 @@ def _time_instruction(config, now: datetime, zone: str, zone_known: bool) -> str
 def booking_instruction(config, now: datetime, zone: str = "") -> str:
     """Instruction for the next step this reply should offer.
 
-    ``zone`` is the recipient's IANA time zone, when Sellbird knows it. With
+    ``zone`` is the recipient's IANA time zone, when Scaleup knows it. With
     no zone the dates are worked out on the operator's clock and the text
     avoids naming one."""
     offer = getattr(getattr(config, "product", None), "offer", None)

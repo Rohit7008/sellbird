@@ -44,7 +44,7 @@ UNKNOWN_BODY = {
                 "the domain or Companies House, so no rule can be applied.",
     }],
     "next_step": "Pass recipient_country, or default_recipient_country if all your "
-                 "prospects are in one country (prospect_country in Sellbird), or a "
+                 "prospects are in one country (prospect_country in Scaleup), or a "
                  "company number, and check again. Until then treat as consent needed.",
     "receipt": {"id": "cc_rcpt_UN0000000001"},
 }
@@ -103,7 +103,7 @@ async def test_an_unknown_answer_holds_the_email_with_what_would_settle_it(state
     item = await the_item(state, JANE)
     assert item["status"] == "approved"
     assert item["error"].startswith(UNKNOWN_HOLD_PREFIX)
-    assert "prospect_country in Sellbird" in item["error"]
+    assert "prospect_country in Scaleup" in item["error"]
     # Soon the first time, in case the problem was passing.
     assert before + ADDRESS_RETRY_AFTER - timedelta(minutes=1) <= await send_at(state, JANE)
     assert await send_at(state, JANE) <= before + ADDRESS_RETRY_AFTER + timedelta(minutes=1)

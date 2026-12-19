@@ -139,7 +139,7 @@ class Sender:
         """The time zone this recipient's send window is in: their own when
         it can be told (with recipient_timezone on), otherwise the zone in
         usage.quiet_hours, as before. ``country`` is the recipient's country
-        from Precleared, ``given`` the one Sellbird gave the check (see
+        from Precleared, ``given`` the one Scaleup gave the check (see
         _recipient_country) and ``names`` the company and person names it
         gave (see _recipient_names), which a cached verdict is keyed on."""
         window = send_window_of(self.config)
@@ -169,7 +169,7 @@ class Sender:
             return operator_timezone(self.config)
 
     async def _recipient_country(self, prospect) -> str:
-        """The recipient's country when Sellbird is sure of it, for the
+        """The recipient's country when Scaleup is sure of it, for the
         compliance check (see send_window.recipient_country). A failure to
         work it out means none for this one email, which Precleared then
         works out itself, instead of stopping the drain."""
@@ -599,7 +599,7 @@ class Sender:
         if paused:
             logger.warning(
                 f"Sender: SENDING PAUSED ({paused}). Resume from the dashboard "
-                "or `sellbird sending resume` once the cause is fixed."
+                "or `scaleup sending resume` once the cause is fixed."
             )
             return
 
@@ -825,7 +825,7 @@ class Sender:
             # Stop-on-reply / opt-out: never continue a sequence after contact.
             if prospect.status in STOP_STATUSES:
                 return "cancelled", f"prospect status '{prospect.status}'"
-            # The user already emailed them by hand: whatever Sellbird staged
+            # The user already emailed them by hand: whatever Scaleup staged
             # (before, during or after that) would be a second email.
             if await self.state.get_setting(MANUAL_SEND_KEY + prospect.id):
                 return "cancelled", HAND_SENT_REASON
@@ -837,7 +837,7 @@ class Sender:
             colleague = await self.state.colleague_who_replied(prospect.id)
             if colleague:
                 return "cancelled", f"{COLLEAGUE_REPLIED} ({colleague})"
-        # Sellbird's writing rules (no dashes, no exclamation marks, no AI
+        # Scaleup's writing rules (no dashes, no exclamation marks, no AI
         # phrases): a draft that breaks them waits for an edit instead of
         # going out. Length and shape were checked when it was written, so an
         # edit you made on purpose isn't second-guessed here.
@@ -900,7 +900,7 @@ class Sender:
             return
         if inboxes is not None and not inboxes.sendable():
             logger.warning("Sender: no inbox can send right now (each is paused or not "
-                           "connected) — outbox is holding. See `sellbird inboxes list`.")
+                           "connected) — outbox is holding. See `scaleup inboxes list`.")
             return
         # Every email carries the configured logo, or none goes out: a
         # broken logo holds approved email rather than failing it.
@@ -972,7 +972,7 @@ class Sender:
         # cold emails wait for a later cycle, replies still go out.
         compliance_paused = False
         held_cold = 0
-        # For the Today page and `sellbird status`: what held cold email this
+        # For the Today page and `scaleup status`: what held cold email this
         # cycle, how many waited behind it, and whether a fresh call was
         # answered (which clears an earlier hold).
         hold = None
@@ -1027,7 +1027,7 @@ class Sender:
             if order:
                 await self.state.update_outbox_item(item["id"], status=order[0], error=order[1])
                 continue
-            # The recipient's country when Sellbird is sure of it, and the
+            # The recipient's country when Scaleup is sure of it, and the
             # company's and person's names: they go with the compliance
             # check, and a cached verdict is keyed on them.
             country = await self._recipient_country(prospect) if needs_check else ""
@@ -1288,14 +1288,14 @@ class Sender:
                 await clear_hold(self.state)
         if held_cold and inboxes is not None:
             logger.info(f"Sender: {held_cold} cold email(s) wait for their inbox's daily cap. "
-                        "Replies still go out. See `sellbird inboxes list`.")
+                        "Replies still go out. See `scaleup inboxes list`.")
         elif held_cold:
             warmup = getattr(self.config.channels.email, "warmup", None)
             days = warmup.days_in() if warmup is not None else None
             if days is not None and cold_cap < max_daily:
                 logger.info(
                     f"Sender: warmup day {days}: {held_cold} cold email(s) wait; today's "
-                    f"cold cap is {cold_cap}. Replies still go out. See `sellbird warmup`.")
+                    f"cold cap is {cold_cap}. Replies still go out. See `scaleup warmup`.")
             else:
                 logger.info(f"Sender: cold email cap reached for today ({cold_cap}).")
         if sent_cold:

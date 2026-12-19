@@ -29,7 +29,7 @@ def legacy_config(require_approval=True):
         channels=SimpleNamespace(email=SimpleNamespace(
             enabled=True, provider="instantly", require_approval=require_approval,
             max_daily_sends=50, send_to_risky=False)),
-        persona=SimpleNamespace(name="Sellbird", role="BDR", company="Acme", tone="direct"),
+        persona=SimpleNamespace(name="Scaleup", role="BDR", company="Acme", tone="direct"),
         product=SimpleNamespace(name="Widget", description="A widget", objection_responses={}),
     )
 
@@ -168,7 +168,7 @@ async def test_training_on_a_local_url_says_why_it_was_refused():
 
 
 def test_status_still_works_when_the_config_is_invalid(tmp_path, monkeypatch, capsys):
-    # `sellbird status` is what people run when something's wrong, so an
+    # `scaleup status` is what people run when something's wrong, so an
     # invalid sellbird.yaml must not crash the sending-hold check.
     import sellbird.config
     import sellbird.state

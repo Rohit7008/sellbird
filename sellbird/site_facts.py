@@ -1,4 +1,4 @@
-"""What Sellbird has already read off a company's own website, for the writer.
+"""What Scaleup has already read off a company's own website, for the writer.
 
 The free homepage signals (missing structured data, a site nobody has
 touched in months, ...) sit in ``observations`` and show up

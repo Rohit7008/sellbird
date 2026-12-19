@@ -302,10 +302,10 @@ def site_email_evidence(
 # ── Keys stay out of the terminal ──
 #
 # httpx logs every request at INFO with its full URL, so a key passed as a
-# query parameter ends up in `sellbird run`'s output. Hunter accepts the key in
+# query parameter ends up in `scaleup run`'s output. Hunter accepts the key in
 # a header, so it never enters a URL. Reoon and ZeroBounce only take it as a
 # query parameter: there the httpx/httpcore loggers are held at WARNING
-# (sellbird.main) and anything Sellbird logs itself goes through _redact().
+# (sellbird.main) and anything Scaleup logs itself goes through _redact().
 
 def _hunter_headers(api_key: str) -> dict:
     """Hunter reads the key from X-API-KEY (documented alternative to the
@@ -385,7 +385,7 @@ def _hunter_api_key() -> str:
 # Hunter's free tier is 25 domain-searches/month for the whole account, and
 # every call spends one no matter how many people it returns. Paid plans set
 # HUNTER_MONTHLY_SEARCHES to their own allowance. Every domain-search call in
-# Sellbird draws from this one counter, so the pattern lookup and Scout's
+# Scaleup draws from this one counter, so the pattern lookup and Scout's
 # named-contact strategy can't each assume they have the full quota.
 HUNTER_FREE_MONTHLY_SEARCHES = 25
 

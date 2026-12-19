@@ -1,4 +1,4 @@
-"""Bring your own list in: ``sellbird import people.csv``.
+"""Bring your own list in: ``scaleup import people.csv``.
 
 A CSV with a header row. Only ``email`` is required; ``first_name``,
 ``last_name`` (or one ``name`` column), ``title``, ``company``, ``phone`` and

@@ -1,4 +1,4 @@
-"""A server running Sellbird for others plugs its own model calls in through
+"""A server running Scaleup for others plugs its own model calls in through
 ``Brain(transport=...)``, and a home with no prompts folder still gets the
 shipped prompts and skills."""
 

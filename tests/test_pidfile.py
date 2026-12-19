@@ -74,7 +74,7 @@ def test_windows_real_query_on_self_and_unused_pid():
     assert pidfile._pid_alive_windows(0x7FFFFFF0) is False
 
 
-# ── PID file lifecycle (sellbird run) ──
+# ── PID file lifecycle (scaleup run) ──
 
 
 def test_write_then_remove_own_pid(tmp_path):
@@ -111,7 +111,7 @@ def status_client(monkeypatch, tmp_path):
 
 
 def test_status_running_for_cli_started_loop(status_client, monkeypatch):
-    """A loop started with `sellbird run` has no dashboard subprocess, only its PID file."""
+    """A loop started with `scaleup run` has no dashboard subprocess, only its PID file."""
     lock = status_client.pid_file.with_name("sellbird.lock")
     monkeypatch.setattr(dash, "LOCK_FILE", lock)
     status_client.pid_file.write_text("4242")
@@ -142,7 +142,7 @@ def test_status_garbage_pid_file(status_client):
 # ── The loop lock: a PID file alone can outlive the loop ──
 #
 # After a crash or a reboot data/sellbird.pid can name a process that is not
-# Sellbird at all (PIDs are reused). Only the running loop holds the lock, so
+# Scaleup at all (PIDs are reused). Only the running loop holds the lock, so
 # a live PID with no lock held is somebody else's process.
 
 
@@ -273,7 +273,7 @@ def test_start_refuses_before_setup_is_done(status_client, monkeypatch, tmp_path
     monkeypatch.setattr(dash.subprocess, "Popen", _never)
     data = status_client.post("/api/sellbird/start").json()
     assert data["success"] is False
-    assert "sellbird setup" in data["message"]
+    assert "scaleup setup" in data["message"]
 
 
 def test_sellbird_run_without_a_terminal_does_not_start_the_wizard(monkeypatch, capsys):
@@ -288,7 +288,7 @@ def test_sellbird_run_without_a_terminal_does_not_start_the_wizard(monkeypatch, 
     with pytest.raises(SystemExit) as exc:
         main_mod.main()
     assert exc.value.code == 1
-    assert "sellbird setup" in capsys.readouterr().out
+    assert "scaleup setup" in capsys.readouterr().out
 
 
 def test_stop_that_could_not_end_the_loop_says_so(status_client, monkeypatch, tmp_path):

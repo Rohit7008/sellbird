@@ -1,9 +1,9 @@
-"""When Sellbird holds sending because replies couldn't be read, you see it.
+"""When Scaleup holds sending because replies couldn't be read, you see it.
 
 Sending waits for replies so an opt-out stops its follow-up (main.py). That
 used to show only as a log line, so sending could stall for days unnoticed:
 a Gmail sign-in that lapsed, an inbox over the read limit. Now the hold is
-recorded with why and since when, and Today and `sellbird status` say so.
+recorded with why and since when, and Today and `scaleup status` say so.
 """
 
 import asyncio
@@ -48,7 +48,7 @@ async def test_gmail_without_a_sign_in_says_so():
     from sellbird.integrations.gmail import GmailError, GmailProvider
     p = GmailProvider(SimpleNamespace(), SimpleNamespace())
     p._token = AsyncMock(return_value=None)
-    with pytest.raises(GmailError, match="sellbird gmail auth"):
+    with pytest.raises(GmailError, match="scaleup gmail auth"):
         await p.get_replies()
 
 
@@ -70,7 +70,7 @@ async def test_a_hold_keeps_its_start_and_clears_when_sending_runs(state):
 async def test_a_hold_nobody_has_seen_for_half_a_day_is_not_shown(state):
     old = (datetime.now(timezone.utc) - timedelta(hours=13)).replace(tzinfo=None).isoformat()
     await state.set_setting(SENDS_HELD_KEY, json.dumps({"since": old, "last_seen": old, "reason": "x"}))
-    assert await state.current_sends_held() is None        # Sellbird stopped: no stale card
+    assert await state.current_sends_held() is None        # Scaleup stopped: no stale card
 
 
 @pytest.mark.asyncio
@@ -86,8 +86,8 @@ async def test_the_heartbeat_records_and_clears_it(state):
 
 
 @pytest.mark.parametrize("reason,fix", [
-    ("Gmail: not signed in to Gmail. Run 'sellbird gmail auth'.", "sellbird gmail auth"),
-    ("Microsoft: not authorized. Run 'sellbird microsoft auth'.", "sellbird microsoft auth"),
+    ("Gmail: not signed in to Gmail. Run 'scaleup gmail auth'.", "scaleup gmail auth"),
+    ("Microsoft: not authorized. Run 'scaleup microsoft auth'.", "scaleup microsoft auth"),
     ("inbox has more than 40 pages; refusing a partial read", "more mail"),
     ("Graph 503 on GET /me/messages", "tries again every cycle"),
 ])
@@ -103,10 +103,10 @@ def test_the_message_names_the_fix(reason, fix):
 def test_today_shows_the_hold(client):
     st = StateManager(str(client.db_path))
     asyncio.run(st.init_db())
-    asyncio.run(st.note_sends_held("Gmail: not signed in to Gmail. Run 'sellbird gmail auth'."))
+    asyncio.run(st.note_sends_held("Gmail: not signed in to Gmail. Run 'scaleup gmail auth'."))
     items = client.get("/api/today").json()["items"]
     held = [i for i in items if i["key"] == "sends-held"]
-    assert held and held[0]["tone"] == "bad" and "sellbird gmail auth" in held[0]["detail"]
+    assert held and held[0]["tone"] == "bad" and "scaleup gmail auth" in held[0]["detail"]
     asyncio.run(st.clear_sends_held())
     assert not [i for i in client.get("/api/today").json()["items"] if i["key"] == "sends-held"]
 
@@ -118,12 +118,12 @@ def test_sellbird_status_shows_it(tmp_path, monkeypatch, capsys):
     db = tmp_path / "s.db"
     st = StateManager(str(db))
     asyncio.run(st.init_db())
-    asyncio.run(st.note_sends_held("Gmail: not signed in to Gmail. Run 'sellbird gmail auth'."))
+    asyncio.run(st.note_sends_held("Gmail: not signed in to Gmail. Run 'scaleup gmail auth'."))
     real = state_mod.StateManager
     monkeypatch.setattr(state_mod, "StateManager", lambda *a, **k: real(str(db)))
     cli.cmd_status(argparse.Namespace(check=False))
     out = capsys.readouterr().out
-    assert "NOT SENDING" in out and "sellbird gmail auth" in out
+    assert "NOT SENDING" in out and "scaleup gmail auth" in out
 
 
 # ── review of the notice ──
@@ -131,8 +131,8 @@ def test_sellbird_status_shows_it(tmp_path, monkeypatch, capsys):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("stored,status,body,expect", [
-    (None, None, None, "sellbird gmail auth"),                        # never signed in
-    ({"refresh_token": "r"}, 400, {"error": "invalid_grant"}, "sellbird gmail auth"),
+    (None, None, None, "scaleup gmail auth"),                        # never signed in
+    ({"refresh_token": "r"}, 400, {"error": "invalid_grant"}, "scaleup gmail auth"),
     ({"refresh_token": "r"}, "network", None, "couldn't reach Google"),
     ({"refresh_token": "r"}, 503, {}, "couldn't reach Google"),
 ])
@@ -151,15 +151,15 @@ async def test_gmail_says_which_sign_in_problem_it_is(monkeypatch, stored, statu
     with pytest.raises(gmail.GmailError) as e:
         await p.get_replies()
     assert expect in str(e.value)
-    if expect != "sellbird gmail auth":
-        assert "sellbird gmail auth" not in str(e.value)
+    if expect != "scaleup gmail auth":
+        assert "scaleup gmail auth" not in str(e.value)
 
 
 def test_a_reply_that_couldnt_be_handled_is_worded_as_that():
     reason = "a reply from ann@gmail.com couldn't be handled (KeyError: 'signature' not authorized pages)"
     title, detail = held_message({"reason": reason, "since": "2026-10-24T08:00:00"}, waiting=1)
     assert "couldn't handle a reply" in title
-    assert "sellbird gmail auth" not in detail and "more mail" not in detail
+    assert "scaleup gmail auth" not in detail and "more mail" not in detail
     assert "1 email is waiting" in detail
 
 
@@ -257,7 +257,7 @@ def test_an_imap_login_hold_names_the_fix():
               "password: the mail provider refused the account password.")
     title, detail = held_message({"reason": reason, "since": "2026-10-24T08:00:00"}, waiting=2)
     assert "couldn't read your inbox" in title
-    assert "sellbird inboxes connect" in detail and "2 emails are waiting" in detail
+    assert "scaleup inboxes connect" in detail and "2 emails are waiting" in detail
 
 
 # ── a held send phase doesn't win the cycle ──

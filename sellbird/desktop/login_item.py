@@ -10,7 +10,7 @@ PLIST_COMMENT *and* its Label is LABEL; a shortcut when its Description is
 MARKER. Anything else at the same path is someone else's: we refuse and change
 nothing. `launchctl bootout` only ever names our label.
 
-The login item launches a command line (`python -P -m sellbird tray`), never tray
+The login item launches a command line (`python -P -m scaleup tray`), never tray
 code, so this module has no tray imports. Everything that reaches the OS goes
 through an injectable `runner`, `env` and `home`, so tests never touch the real
 LaunchAgents folder, launchctl or the Startup folder.
@@ -32,9 +32,9 @@ from typing import Callable, Mapping
 from sellbird.paths import HOME_ENV, PROJECT_ROOT, user_home_default
 
 LABEL = "com.sellbird.tray"
-MARKER = "Created by Sellbird"
-PLIST_COMMENT = "<!-- Created by Sellbird. Remove with: sellbird autostart uninstall -->"
-WINDOWS_SHORTCUT = "Sellbird tray.lnk"
+MARKER = "Created by Scaleup"
+PLIST_COMMENT = "<!-- Created by Scaleup. Remove with: scaleup autostart uninstall -->"
+WINDOWS_SHORTCUT = "Scaleup tray.lnk"
 
 LAUNCHCTL = "/bin/launchctl"
 # bootout returns before launchd finishes tearing the old job down, so an
@@ -50,7 +50,7 @@ class UnsupportedPlatform(Exception):
 class ForeignLoginItem(Exception):
     def __init__(self, path: Path):
         self.path = path
-        super().__init__(f"{path} exists and wasn't created by Sellbird. Nothing was changed.")
+        super().__init__(f"{path} exists and wasn't created by Scaleup. Nothing was changed.")
 
 
 class LoginItemFailed(Exception):
@@ -196,7 +196,7 @@ def _install_mac(path: Path, runner, env: Mapping[str, str], port: int | None,
         reason = (boot.stderr or "").strip() or f"exit {boot.returncode}"
         return LoginItemResult(True, path, f"Saved, but macOS didn't load it ({reason}). "
                                            "It will start at your next login.")
-    return LoginItemResult(True, path, "Sellbird starts at login, and is starting now.")
+    return LoginItemResult(True, path, "Scaleup starts at login, and is starting now.")
 
 
 def _uninstall_mac(path: Path, runner) -> LoginItemResult:
@@ -321,7 +321,7 @@ def _install_windows(path: Path, runner, env: Mapping[str, str], home: Path | No
     if proc.returncode != 0:
         reason = (proc.stderr or "").strip() or f"exit {proc.returncode}"
         raise LoginItemFailed(f"Windows couldn't create the Startup shortcut ({reason}).")
-    return LoginItemResult(True, path, "Sellbird starts at login.")
+    return LoginItemResult(True, path, "Scaleup starts at login.")
 
 
 def _uninstall_windows(path: Path, runner, env: Mapping[str, str]) -> LoginItemResult:

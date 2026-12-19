@@ -63,9 +63,9 @@ channels:
     # on: no cold email for min_days, then the cold cap climbs from
     # start_sends by daily_increase a day up to max_daily_sends. Replies are
     # never held. Gmail/Microsoft/SMTP only (Instantly has its own warmup).
-    # Check readiness any time with `sellbird warmup`.
+    # Check readiness any time with `scaleup warmup`.
     # We recommend TrulyInbox for warmup: https://trulyinbox.com/?via=sellbird
-    # Connect it (`sellbird trulyinbox connect`) and `sellbird warmup` reads
+    # Connect it (`scaleup trulyinbox connect`) and `scaleup warmup` reads
     # whether this mailbox is actually warmed.
     warmup:
       start_date: ""            # YYYY-MM-DD; blank = no ramp
@@ -75,7 +75,7 @@ channels:
       dkim_selector: ""         # only if your provider uses an unusual one
     # Send cold email only in office hours in each recipient's own time zone,
     # worked out from the company's location or the country Precleared finds.
-    # Anyone Sellbird can't place gets the window in usage.quiet_hours.timezone.
+    # Anyone Scaleup can't place gets the window in usage.quiet_hours.timezone.
     # Follow-ups move into the window; replies are never held. Quiet hours
     # then stop prospecting and writing, not mail that's due.
     # Gmail/Microsoft/SMTP only. Remove the # marks to switch it on.
@@ -115,7 +115,7 @@ usage:
 # Germany's UWG, France's CPCE and the rest of Precleared's fourteen)? Any other
 # answer holds the email back, with the reason in the Outbox. One check per
 # address; 10 a day free without a key. A free key (PRECLEARED_API_KEY in .env,
-# which `sellbird precleared-key` gets for you) allows 100 a day for its first 14
+# which `scaleup precleared-key` gets for you) allows 100 a day for its first 14
 # days, then 25. Applies to the native providers (gmail, microsoft, smtp). If all
 # your prospects are in one country, set prospect_country: Precleared uses it
 # only when it can't tell the country from the address, company records or the
@@ -125,14 +125,14 @@ compliance:
   # postal address you receive mail at: a street address, PO box or virtual
   # mailbox. Until it's set, cold email still sends, with a warning.
   postal_address: ""
-  # Any wording works: Sellbird reads every reply for a request to stop.
+  # Any wording works: Scaleup reads every reply for a request to stop.
   opt_out_line: "Not interested? Just let me know and I won't email you again."
   # Never email these, cold or in reply: competitors, your existing customers,
   # anyone under a legal hold. An entry is an address or a domain, and a domain
   # covers its subdomains ("acme.example" also blocks "mail.acme.example", but
   # not "notacme.example"). Checked by the gate at send time, so it holds even
   # for an email you already approved in the Outbox, and picked up by a running
-  # Sellbird at once. If you trained Sellbird, set it in sellbird.local.yaml instead:
+  # Scaleup at once. If you trained Scaleup, set it in sellbird.local.yaml instead:
   # that file wins.
   do_not_contact: []
   #   - "competitor.example"
@@ -143,11 +143,11 @@ compliance:
                                 # IE, NL, ES, IT, LV, AE, EG or QA
     address_source: "unknown"   # published | bought | scraped | given | unknown
     prospect_country: ""        # optional, e.g. US if all your prospects are in one country
-    # Sellbird also tells Precleared the recipient's country when the company's
+    # Scaleup also tells Precleared the recipient's country when the company's
     # location makes it certain, and the company's and person's names when
     # it has them (see docs/precleared.md).
 
-# Optional: your own rules for the emails Sellbird drafts (length, structure,
+# Optional: your own rules for the emails Scaleup drafts (length, structure,
 # what to say about the product, links, subject lines, sign-off), as a
 # markdown file. When set they replace the built-in shape (email 1 under 75
 # words, an observation and a question, no pitch). The send gate still holds
@@ -163,13 +163,13 @@ compliance:
 #   quiet_hours: {start: "21:00", end: "08:00"}
 
 # Leads from your website form: your form tool emails each submission, and
-# Sellbird reads it from an inbox it already reads. List the address those
+# Scaleup reads it from an inbox it already reads. List the address those
 # emails come from. Each lead gets a first answer that waits for you.
 # See docs/inbound-leads.md.
 # inbound:
 #   form_senders: ["forms@example.com"]
 
-# Brand mentions: where Sellbird looks for the terms you watch (add those
+# Brand mentions: where Scaleup looks for the terms you watch (add those
 # under Set up, Brand mentions). "web" uses your Serper or TinyFish key.
 # See docs/mentions.md.
 # mentions:
@@ -194,9 +194,9 @@ compliance:
 #     website: "{website}"
 #     email: "{email}"
 
-# Which model Sellbird thinks with: claude (Claude Code on your plan, the
+# Which model Scaleup thinks with: claude (Claude Code on your plan, the
 # default), codex (Codex on a ChatGPT plan) or gemini (a free Google AI Studio
-# key in .env as GEMINI_API_KEY; `sellbird status` lists the models it can use).
+# key in .env as GEMINI_API_KEY; `scaleup status` lists the models it can use).
 # brain:
 #   provider: gemini
 #   model: gemini-3.8-flash

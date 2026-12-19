@@ -3,8 +3,8 @@
 Reading every inbox and pausing one are open to the coding agent
 (sellbird.agent_policy); resuming, caps, names, removing and choosing a
 campaign's inboxes are the user's, and so is connecting one: a Gmail or
-Microsoft sign-in opens in the browser on the computer running Sellbird
-(the same flow as `sellbird inboxes connect`), and an SMTP password goes
+Microsoft sign-in opens in the browser on the computer running Scaleup
+(the same flow as `scaleup inboxes connect`), and an SMTP password goes
 straight to the system keychain. None of these routes is on the agent's
 allowlist. No response here carries a credential, a keychain ref or SMTP
 settings: rows are built from explicit fields.
@@ -48,8 +48,8 @@ def _secrets() -> SecretStore:
 
 # How to connect the main mailbox, by provider, when it isn't connected.
 MAIN_CONNECT_HINTS = {
-    "gmail": "Sign in with Google below as this address (or run `sellbird gmail auth`).",
-    "microsoft": "Sign in with Microsoft below as this address (or run `sellbird microsoft auth`).",
+    "gmail": "Sign in with Google below as this address (or run `scaleup gmail auth`).",
+    "microsoft": "Sign in with Microsoft below as this address (or run `scaleup microsoft auth`).",
     "smtp": "Fill in the SMTP settings under channels.email in sellbird.yaml and the "
             "password in .env, then run `sellbird doctor`.",
 }
@@ -123,7 +123,7 @@ async def list_inboxes():
         "campaigns": await store._rows(
             "SELECT id, name, status FROM campaigns ORDER BY created_at DESC LIMIT 200"),
         "sending_paused": paused,
-        "connect_command": "sellbird inboxes connect gmail|microsoft|smtp --address you@domain",
+        "connect_command": "scaleup inboxes connect gmail|microsoft|smtp --address you@domain",
         "can_connect": _can_connect(env),
         "connect_problems": _connect_problems(env),
         "connecting": _connect_job_view(),
@@ -252,7 +252,7 @@ def _connect_problem(kind: str, env) -> str:
     if kind == "gmail":
         client_id = (getattr(env, "gmail_client_id", "") or "").strip()
         if not client_id or not (getattr(env, "gmail_client_secret", "") or "").strip():
-            return ("Google sign-in isn't set up yet. Sellbird signs in to Gmail through "
+            return ("Google sign-in isn't set up yet. Scaleup signs in to Gmail through "
                     "your own Google OAuth client, so it needs its Client ID and secret first.")
         if not _GOOGLE_CLIENT_ID.match(client_id):
             return ("The Google Client ID in Settings isn't a real one. It looks like "
@@ -261,7 +261,7 @@ def _connect_problem(kind: str, env) -> str:
     if kind == "microsoft":
         client_id = (getattr(env, "m365_client_id", "") or "").strip()
         if not client_id:
-            return ("Microsoft sign-in isn't set up yet. Sellbird signs in through your own "
+            return ("Microsoft sign-in isn't set up yet. Scaleup signs in through your own "
                     "Microsoft app registration, so it needs its Application (client) ID first.")
         if not _GUID.match(client_id):
             return ("The Microsoft Application (client) ID in Settings isn't a real one. It "
@@ -295,7 +295,7 @@ async def _test(row: dict, config, env, secrets) -> tuple[bool, str]:
 def _sign_in(kind: str, address: str, env, main: bool = False) -> dict | None:
     """The browser sign-in, in a worker thread. An extra inbox's token stays in
     memory for the keychain; the main mailbox's goes to its usual token file,
-    exactly as `sellbird gmail auth` / `sellbird microsoft auth` store it."""
+    exactly as `scaleup gmail auth` / `scaleup microsoft auth` store it."""
     captured: dict = {}
     save = None if main else captured.update
     expected = address or None
@@ -372,7 +372,7 @@ def _connect_fields(body: dict) -> tuple[str, str, str]:
 @router.post("/api/inboxes/main/connect")
 async def connect_main_mailbox():
     """Sign the main mailbox in from the dashboard: the same browser sign-in
-    as `sellbird gmail auth` / `sellbird microsoft auth`."""
+    as `scaleup gmail auth` / `scaleup microsoft auth`."""
     global _connect_task
     config, env = _config_env()
     provider = (config.channels.email.provider or "").strip().lower()

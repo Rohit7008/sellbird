@@ -1,7 +1,7 @@
-"""TrulyInbox: the warmup service Sellbird recommends, and reads.
+"""TrulyInbox: the warmup service Scaleup recommends, and reads.
 
-Sellbird only reads from TrulyInbox (is the sending mailbox enrolled, is warmup
-on, how much of its warmup mail lands in spam), so `sellbird warmup` can say
+Scaleup only reads from TrulyInbox (is the sending mailbox enrolled, is warmup
+on, how much of its warmup mail lands in spam), so `scaleup warmup` can say
 whether a mailbox is actually warmed instead of counting days from a date.
 """
 
@@ -161,7 +161,7 @@ def test_a_key_that_cant_go_in_a_header_is_refused():
         ti.TrulyInbox("bad\nkey")
 
 
-# ── What `sellbird warmup` says ──
+# ── What `scaleup warmup` says ──
 
 TODAY = date(2026, 10, 25)
 
@@ -175,7 +175,7 @@ def _health(**kw):
 
 def test_not_connected_recommends_trulyinbox_with_the_link():
     c = d.check_warmup_service(None, today=TODAY)
-    assert ti.AFFILIATE_URL in c.detail and "sellbird trulyinbox connect" in c.detail
+    assert ti.AFFILIATE_URL in c.detail and "scaleup trulyinbox connect" in c.detail
     assert c.status == d.INFO
 
 

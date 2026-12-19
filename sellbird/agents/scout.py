@@ -93,7 +93,7 @@ LOCAL_BUSINESS_SOURCES = ("discover:osm", "discover:dataforseo_listings")
 # Company-inbox fallback: pages that publish a general address, and the
 # only mailboxes it will use, most likely read by the owner first. An
 # allowlist, not a blocklist: a personal address (jane.doe@) on a contact
-# page is a person Sellbird chose not to target, never "the team".
+# page is a person Scaleup chose not to target, never "the team".
 INBOX_PAGES = ("/contact", "/contact-us")
 INBOX_PREFERRED = ("owner", "office", "info", "contact", "contactus", "hello",
                    "team", "service", "sales", "estimates", "quotes",
@@ -189,7 +189,7 @@ class Scout:
         # strategy self-skips when python-jobspy isn't installed.
         strategies.append(("hiring_boards", self._prospect_via_hiring_boards))
         # Web search for LinkedIn profiles yields names without a company or
-        # email, which Sellbird can't verify; it rides the same switch as the
+        # email, which Scaleup can't verify; it rides the same switch as the
         # LinkedIn channel (and its login) so it is off unless LinkedIn
         # prospecting is wanted, and doesn't spend the cycle's query budget.
         if self.config.channels.linkedin.enabled and self.env.linkedin_email:
@@ -296,7 +296,7 @@ class Scout:
     def _looks_blocked(text: str, status: int = 200) -> bool:
         """A challenge or block page — not a real page that happens to load
         reCAPTCHA for its contact form (which used to read as "blocked" and
-        cost Sellbird the whole site)."""
+        cost Scaleup the whole site)."""
         return looks_like_challenge(text, status)
 
     @staticmethod
@@ -694,7 +694,7 @@ class Scout:
     async def _prospect_via_known_companies(self) -> int:
         """Scrape team pages for companies already on file with no contacts.
 
-        Company-only sources (`sellbird discover`, directory scraping, etc.)
+        Company-only sources (`scaleup discover`, directory scraping, etc.)
         add rows to `companies` without ever finding a named person there.
         Left alone, those companies never get a contacts pass — every other
         strategy here skips a domain the moment it recognizes it, since
@@ -1718,7 +1718,7 @@ Respond ONLY with the JSON array."""
             if owner:
                 await self._observe_likely_owner(company_id, member)
 
-        # The inbox is the fallback for a company Sellbird can't otherwise
+        # The inbox is the fallback for a company Scaleup can't otherwise
         # reach: nobody named on its site, or a named owner whose address is
         # only a guess (never sent). A named person found here who is
         # already a prospect (a revisit), or anyone already on file from

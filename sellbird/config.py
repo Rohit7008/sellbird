@@ -1,4 +1,4 @@
-"""Configuration loader for Sellbird. Reads sellbird.yaml + .env."""
+"""Configuration loader for Scaleup. Reads sellbird.yaml + .env."""
 
 import logging
 import os
@@ -24,7 +24,7 @@ logger = logging.getLogger("sellbird.config")
 
 
 class ConfigError(Exception):
-    """Raised when Sellbird's configuration is missing or invalid."""
+    """Raised when Scaleup's configuration is missing or invalid."""
 
 
 class ConfigFileNotFoundError(ConfigError, FileNotFoundError):
@@ -45,7 +45,7 @@ class OfferConfig(BaseModel):
     primary: str = ""
     # What email 1 offers: free, useful, and something you can really deliver
     # ("a mockup of your homepage with online booking"). The Writer builds the
-    # first email around it. `sellbird train` suggests entry_ideas and fills
+    # first email around it. `scaleup train` suggests entry_ideas and fills
     # entry from the first when it's empty.
     entry: str = ""
     entry_ideas: list[str] = []
@@ -89,7 +89,7 @@ class ICPConfig(BaseModel):
 class WarmupConfig(BaseModel):
     """Cold-email ramp for a new domain or mailbox.
 
-    Sellbird doesn't run a warmup network itself; that needs a pool of real
+    Scaleup doesn't run a warmup network itself; that needs a pool of real
     inboxes (Instantly, Lemwarm, Mailreach...). This is the other half: no
     cold email goes out for ``min_days`` after ``start_date``, then the cold
     cap climbs from ``start_sends`` by ``daily_increase`` a day until it
@@ -101,7 +101,7 @@ class WarmupConfig(BaseModel):
     min_days: int = 14        # warmup-only days before any cold email
     start_sends: int = 5      # cold-email cap on the first sending day
     daily_increase: int = 3   # added to the cap each day after that
-    dkim_selector: str = ""   # for `sellbird warmup`, if not a common one
+    dkim_selector: str = ""   # for `scaleup warmup`, if not a common one
 
     @field_validator("start_date", "dkim_selector", mode="before")
     @classmethod
@@ -161,7 +161,7 @@ class SendWindowConfig(BaseModel):
 
     Off unless ``channels.email.send_window`` is set. A cold email goes out
     only between ``start`` and ``end`` (on weekdays, with ``weekdays_only``)
-    in the recipient's own time zone, worked out from what Sellbird knows
+    in the recipient's own time zone, worked out from what Scaleup knows
     about them (see sellbird/send_window.py). Recipients whose zone can't be
     told get the window in ``usage.quiet_hours.timezone``; so does everyone
     with ``recipient_timezone: false``. Follow-ups keep their delay_days and
@@ -208,7 +208,7 @@ def send_window_of(config) -> "SendWindowConfig | None":
 
 
 def operator_timezone(config) -> str:
-    """usage.quiet_hours.timezone: the zone Sellbird itself runs on."""
+    """usage.quiet_hours.timezone: the zone Scaleup itself runs on."""
     quiet = getattr(getattr(config, "usage", None), "quiet_hours", None)
     return getattr(quiet, "timezone", "") or "UTC"
 
@@ -261,7 +261,7 @@ class EmailChannelConfig(BaseModel):
     # SMTP+IMAP mailbox: AgentMail, Fastmail, ...)
     provider: str = "instantly"
     max_daily_sends: int = 50
-    # Each extra sending inbox's daily cold-email cap (sellbird inboxes),
+    # Each extra sending inbox's daily cold-email cap (scaleup inboxes),
     # under the warmup ramp from the day that inbox started warming. The
     # main mailbox keeps max_daily_sends and warmup.start_date, and
     # max_daily_sends stays the ceiling on everything sent in a day.
@@ -345,7 +345,7 @@ def legacy_sending_held(config) -> bool:
     """True when Instantly is the provider and approval is required.
 
     Instantly has no per-email approval queue, so with require_approval on
-    Sellbird holds campaign deployment and hands replies to a human.
+    Scaleup holds campaign deployment and hands replies to a human.
     """
     email = getattr(getattr(config, "channels", None), "email", None)
     return (getattr(email, "provider", "") == "instantly"
@@ -425,7 +425,7 @@ class PreclearedConfig(BaseModel):
     # PRECLEARED_SENDER_COUNTRIES (GB, US, CA, DE, FR, AU, IE, NL, ES, IT, LV,
     # AE, EG or QA). Required when enabled.
     sender_country: str = ""
-    # Where prospect addresses come from, in Precleared's terms. Sellbird
+    # Where prospect addresses come from, in Precleared's terms. Scaleup
     # builds most addresses from a learned pattern, so the honest default
     # is "unknown"; use "published" only if yours are copied from the
     # businesses' own websites.
@@ -644,7 +644,7 @@ def compliance_notice(config) -> str:
     return (
         "Cold emails will go out without " + " or ".join(missing) + ". US law "
         "(CAN-SPAM) requires both in every cold email. Set them in sellbird.yaml "
-        "(or sellbird.local.yaml if you trained Sellbird)."
+        "(or sellbird.local.yaml if you trained Scaleup)."
     )
 
 
@@ -705,11 +705,11 @@ _MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,127}$")
 
 
 class BrainConfig(BaseModel):
-    """Which subscription Sellbird thinks with.
+    """Which subscription Scaleup thinks with.
 
     ``claude`` (default) runs Claude Code headless on your Claude plan.
     ``codex`` runs Codex on your ChatGPT plan. There is never an automatic
-    fallback between them, and an explicit ``model`` only affects Sellbird —
+    fallback between them, and an explicit ``model`` only affects Scaleup —
     your own Claude Code / Codex settings are never read or changed.
     """
 
@@ -752,13 +752,13 @@ class WriterConfig(BaseModel):
     # Run every draft through one extra editing-only brain call using the
     # Humanizer skill's instructions (~/.claude/skills/humanizer/SKILL.md,
     # or SELLBIRD_HUMANIZER_SKILL). Off by default: installing the skill for
-    # your own Claude Code use never changes what Sellbird sends on its own.
+    # your own Claude Code use never changes what Scaleup sends on its own.
     humanizer: bool = False
-    # Your own rules for the emails Sellbird drafts, as a markdown file:
+    # Your own rules for the emails Scaleup drafts, as a markdown file:
     # length, structure, what to say about the product, links, subject lines,
     # sign-off. When set, it replaces the Writer's built-in shape (email 1
     # under 75 words, an observation and a question, no pitch). A path
-    # relative to the Sellbird folder; skills/email_rules.md is gitignored.
+    # relative to the Scaleup folder; skills/email_rules.md is gitignored.
     # The FACTS rule, the send gate and do-not-contact still apply. A file
     # that is set but can't be read stops writing until it's fixed.
     email_rules: str = ""
@@ -773,7 +773,7 @@ class WriterConfig(BaseModel):
     # build its one tip on: a finding from site_facts, a startup fact, a signal
     # or the Scout's research notes. Anyone without is marked "no_tip" and not
     # written for, instead of getting a draft that says it has no advice. Put
-    # them back with `sellbird retry-writes --no-tip`, once more is known.
+    # them back with `scaleup retry-writes --no-tip`, once more is known.
     require_tip: bool = False
     # How many emails a sequence has: the first email plus follow-ups. There
     # is no upper limit; choose what suits the people you write to. Whatever
@@ -795,7 +795,7 @@ MAX_EMAIL_RULES_CHARS = 20_000
 
 
 class EmailRulesError(ConfigError):
-    """writer.email_rules names a file Sellbird can't use."""
+    """writer.email_rules names a file Scaleup can't use."""
 
 
 def load_email_rules(config) -> str:
@@ -846,7 +846,7 @@ class TextingConfig(BaseModel):
     stored yes, never to a number that said STOP, and never in quiet hours:
     that check is in code (sellbird.consent) and has no off switch."""
     enabled: bool = False
-    # Their local time when Sellbird knows their time zone, else yours.
+    # Their local time when Scaleup knows their time zone, else yours.
     quiet_hours: TextQuietHours = TextQuietHours()
     # Someone who texts your number first may be answered. false = even then
     # a yes has to be recorded by hand before any reply goes out.
@@ -856,17 +856,17 @@ class TextingConfig(BaseModel):
 
 
 class InboundConfig(BaseModel):
-    """Leads that come to you (sellbird.leads, sellbird.form_mail). Sellbird
+    """Leads that come to you (sellbird.leads, sellbird.form_mail). Scaleup
     hosts no forms: it reads the notification emails your form tool already
-    sends to an inbox Sellbird reads, and your agent can add a lead from
+    sends to an inbox Scaleup reads, and your agent can add a lead from
     anywhere. What a submitter typed is kept as data and never followed."""
     # Addresses or domains whose mail is a form notification, for example
     # the address your own website's form plugin sends from.
     form_senders: list[str] = []
-    # Also recognise mail from the form tools Sellbird knows by their
+    # Also recognise mail from the form tools Scaleup knows by their
     # sending domain (sellbird.form_mail.KNOWN_FORM_SENDERS).
     known_form_tools: bool = True
-    # Sellbird drafts a first answer to each new lead on its next cycle.
+    # Scaleup drafts a first answer to each new lead on its next cycle.
     # false = the lead is recorded and the answer is left to you or your agent.
     draft_answers: bool = True
     # A first answer waits for you even on autopilot: the address was typed
@@ -878,7 +878,7 @@ class InboundConfig(BaseModel):
 
 
 class MentionsConfig(BaseModel):
-    """Brand mentions (sellbird.mentions): Sellbird searches for the terms
+    """Brand mentions (sellbird.mentions): Scaleup searches for the terms
     you watch and lists what it finds. It only ever searches and reads; it
     never posts. Nothing runs until at least one term is being watched."""
     # Where to look. hackernews and news need no key. reddit and youtube use
@@ -919,7 +919,7 @@ class SellbirdConfig(BaseModel):
     texting: TextingConfig = TextingConfig()
     inbound: InboundConfig = InboundConfig()
     mentions: MentionsConfig = MentionsConfig()
-    # The file it was loaded from, so a running Sellbird can re-read the
+    # The file it was loaded from, so a running Scaleup can re-read the
     # sending mode from that same file (refresh_sending_mode).
     _source_path: str | None = PrivateAttr(default=None)
 
@@ -986,7 +986,7 @@ def current_config() -> "SellbirdConfig | None":
 
 
 def load_config(config_path: str | None = None) -> SellbirdConfig:
-    """Load Sellbird configuration from YAML file.
+    """Load Scaleup configuration from YAML file.
 
     Raises ConfigError with a clear, actionable message on any problem.
     """
@@ -1006,7 +1006,7 @@ def load_config(config_path: str | None = None) -> SellbirdConfig:
     except FileNotFoundError:
         raise ConfigFileNotFoundError(
             f"Config file not found: {config_path}. "
-            "Create one from sellbird.yaml.example or run 'sellbird setup'."
+            "Create one from sellbird.yaml.example or run 'scaleup setup'."
         )
     except yaml.YAMLError as e:
         raise ConfigError(f"Invalid YAML in {config_path}:\n  {e}")
@@ -1014,7 +1014,7 @@ def load_config(config_path: str | None = None) -> SellbirdConfig:
         raise ConfigError(f"Could not read {config_path}: {e}")
 
     if data is None:
-        raise ConfigError(f"{config_path} is empty. Run 'sellbird setup' to configure Sellbird.")
+        raise ConfigError(f"{config_path} is empty. Run 'scaleup setup' to configure Scaleup.")
     if not isinstance(data, dict):
         raise ConfigError(
             f"{config_path} must contain a YAML mapping (key: value pairs), "
@@ -1030,7 +1030,7 @@ def load_config(config_path: str | None = None) -> SellbirdConfig:
         # ValidationError so callers (and tests) keep the pydantic type.
         logger.error(
             f"Invalid configuration in {config_path}:\n{_format_validation_error(e)}\n"
-            "Fix the fields above or re-run 'sellbird setup'."
+            "Fix the fields above or re-run 'scaleup setup'."
         )
         raise
 
@@ -1136,7 +1136,7 @@ def _with_approval_line(raw: str, word: str) -> list[str]:
 
 
 def set_require_approval(value: bool, path=None) -> Path:
-    """Write channels.email.require_approval into the config file Sellbird
+    """Write channels.email.require_approval into the config file Scaleup
     reads (sellbird.local.yaml wins, as in load_config). Only that value
     changes: the result must parse to the same settings apart from it, or
     nothing is written and ConfigError says to set it by hand."""
@@ -1188,7 +1188,7 @@ _mode_cache: dict[str, tuple[tuple, object]] = {}
 
 def refresh_sending_mode(config, path=None) -> bool:
     """Bring a running config's require_approval in line with the file it was
-    loaded from, so a switch made while Sellbird runs counts at once: the
+    loaded from, so a switch made while Scaleup runs counts at once: the
     sender, writer and handler call this before they queue or send. Cheap:
     the file is only read again when it changed. True when the value
     changed. A config not loaded from a file, or a file that can't be read,
@@ -1228,7 +1228,7 @@ def live_do_not_contact(config) -> list[str]:
     """The do-not-contact list as the config file says it is now.
 
     Someone who sees an approved email to a company they must not contact
-    adds it to the list while Sellbird runs; waiting for a restart would let
+    adds it to the list while Scaleup runs; waiting for a restart would let
     that email go. Re-read only when the file changed (as refresh_sending_mode
     does). A file that can't be read, or a list with a mistake in it, keeps
     the last good list: never an empty one.
@@ -1272,7 +1272,7 @@ def do_not_contact_from_file(path=None) -> list[str]:
 
 
 def _find_config_file() -> str:
-    """Search for Sellbird's config.
+    """Search for Scaleup's config.
 
     ``sellbird.local.yaml`` wins when present. It is gitignored, so a fork can
     carry a real product configuration (trained on an actual company) while
@@ -1286,7 +1286,7 @@ def _find_config_file() -> str:
         if not home_config.exists():
             raise ConfigFileNotFoundError(
                 f"sellbird.yaml not found at {home_config}. "
-                "Create one from sellbird.yaml.example or run 'sellbird setup'."
+                "Create one from sellbird.yaml.example or run 'scaleup setup'."
             )
         return str(home_config)
     # The working directory counts only for a checkout run in place. A home
@@ -1309,5 +1309,5 @@ def _find_config_file() -> str:
     raise ConfigFileNotFoundError(
         "sellbird.yaml not found in "
         + ", ".join(str(p.parent) for p in candidates)
-        + ". Create one from sellbird.yaml.example or run 'sellbird setup'."
+        + ". Create one from sellbird.yaml.example or run 'scaleup setup'."
     )

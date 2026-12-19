@@ -1,8 +1,8 @@
 """Form notification emails: recognise one, and read the lead out of it.
 
-Sellbird runs on your own computer, so it cannot host a form. Form tools
-already email you each submission, though, and Sellbird already reads an
-inbox. Point those notifications at an inbox Sellbird reads (or forward them
+Scaleup runs on your own computer, so it cannot host a form. Form tools
+already email you each submission, though, and Scaleup already reads an
+inbox. Point those notifications at an inbox Scaleup reads (or forward them
 there) and each one becomes a lead.
 
 Two questions, both answered without a model:

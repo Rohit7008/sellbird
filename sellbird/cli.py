@@ -1,4 +1,4 @@
-"""Sellbird CLI — simple commands to install, setup, run, and manage Sellbird."""
+"""Scaleup CLI — simple commands to install, setup, run, and manage Scaleup."""
 
 import argparse
 import asyncio
@@ -12,10 +12,10 @@ MIN_PYTHON = (3, 11)
 
 
 def _check_python_version():
-    """Refuse to install on a Python that cannot run Sellbird.
+    """Refuse to install on a Python that cannot run Scaleup.
 
     `python3 -m venv .venv` on macOS builds the venv from /usr/bin/python3,
-    which is 3.9 — old enough that Sellbird's `X | Y` type syntax fails at
+    which is 3.9 — old enough that Scaleup's `X | Y` type syntax fails at
     import. The install itself appears to succeed and the failure surfaces
     later as an unrelated-looking ImportError, so check up front and name the
     fix.
@@ -25,7 +25,7 @@ def _check_python_version():
 
     have = f"{sys.version_info.major}.{sys.version_info.minor}"
     want = f"{MIN_PYTHON[0]}.{MIN_PYTHON[1]}"
-    print(f"\n  Sellbird needs Python {want} or newer. This is Python {have}.")
+    print(f"\n  Scaleup needs Python {want} or newer. This is Python {have}.")
     print(f"  ({sys.executable})\n")
     print("  On macOS, `python3` is usually the system 3.9, so a venv built")
     print("  with it is 3.9 too. Build the venv from a newer Python instead:\n")
@@ -39,7 +39,7 @@ def _check_python_version():
 def cmd_install(args):
     """Install all dependencies including Playwright browsers."""
     _check_python_version()
-    print("\n  Installing Sellbird dependencies...\n")
+    print("\n  Installing Scaleup dependencies...\n")
 
     # An installed app (pipx, pip) already has its packages; only a checkout
     # installs them, from the checkout (not the home folder).
@@ -80,7 +80,7 @@ def cmd_install(args):
 
     if checkout:
         _ensure_importable(str(PACKAGE_ROOT))
-    print("  Sellbird is installed. Run 'sellbird setup' next.\n")
+    print("  Scaleup is installed. Run 'scaleup setup' next.\n")
 
 
 def _ensure_importable(project_root: str):
@@ -130,14 +130,14 @@ def cmd_setup(args):
 
 
 def cmd_run(args):
-    """Start Sellbird's heartbeat loop."""
+    """Start Scaleup's heartbeat loop."""
     from sellbird.main import main
 
     main()
 
 
 def cmd_train(args):
-    """Train Sellbird on a website."""
+    """Train Scaleup on a website."""
     from sellbird.trainer import Trainer
 
     url = args.url.strip()
@@ -177,14 +177,14 @@ def cmd_train(args):
 
 def cmd_mcp(args):
     """Serve MCP over stdio for the user's coding agent. Prints nothing else."""
-    # `sellbird mcp install|uninstall [claude|codex]` and --print.
+    # `scaleup mcp install|uninstall [claude|codex]` and --print.
     if getattr(args, "mcp_action", None):
         from sellbird import mcp_install
         sys.exit(mcp_install.run_command(args.mcp_action, args.client,
                                          print_only=args.print_config, yes=args.yes))
     if getattr(args, "print_config", False) or getattr(args, "yes", False):
         print("  --print and --yes go with install or uninstall, "
-              "e.g. sellbird mcp install --print", file=sys.stderr)
+              "e.g. scaleup mcp install --print", file=sys.stderr)
         sys.exit(2)
     from sellbird.mcp_server import run_stdio
 
@@ -192,7 +192,7 @@ def cmd_mcp(args):
 
 
 def cmd_connect(args):
-    """Add Sellbird to every agent on this machine (Claude Code, Claude desktop, Codex)."""
+    """Add Scaleup to every agent on this machine (Claude Code, Claude desktop, Codex)."""
     from sellbird import connect
     sys.exit(connect.run_command(args.agent, remove=args.remove, yes=args.yes))
 
@@ -226,7 +226,7 @@ def cmd_status(args):
         await state.init_db()
         summary = await state.get_state_summary()
 
-        print("\n  Sellbird Pipeline Status")
+        print("\n  Scaleup Pipeline Status")
         print("  " + "=" * 40)
         by_status = summary.get("prospects") or {}
         total = sum(by_status.values())
@@ -237,11 +237,11 @@ def cmd_status(args):
         write_failed = (summary.get("prospects") or {}).get("write_failed", 0)
         if write_failed:
             print(f"  Couldn't write for:   {write_failed} (the model's drafts kept coming back "
-                  "unusable; `sellbird retry-writes` tries again)")
+                  "unusable; `scaleup retry-writes` tries again)")
         no_tip = (summary.get("prospects") or {}).get("no_tip", 0)
         if no_tip:
             print(f"  Nothing to write about: {no_tip} (writer.require_tip skipped them; "
-                  "`sellbird retry-writes --no-tip` tries again once more is known)")
+                  "`scaleup retry-writes --no-tip` tries again once more is known)")
         print(f"  Draft campaigns:      {summary['draft_campaigns']}")
         print(f"  Active campaigns:     {summary['active_campaigns']}")
         print(f"  Open conversations:   {summary['open_conversations']}")
@@ -334,7 +334,7 @@ def cmd_status(args):
         return healthy
 
     if not asyncio.run(_status()):
-        # `sellbird status --check` failing is something scripts can act on.
+        # `scaleup status --check` failing is something scripts can act on.
         raise SystemExit(1)
 
 
@@ -384,7 +384,7 @@ def cmd_usage(args):
         elif provider == "claude":
             print("  Quota gauge unavailable (run 'claude login' or check network).")
         elif provider == "gemini":
-            print("  Google AI Studio shows no quota gauge; Sellbird counts its own "
+            print("  Google AI Studio shows no quota gauge; Scaleup counts its own "
                   "Gemini calls (daily cap: 200 x usage.max_daily_claude_percent %).")
 
         totals = await state.usage_totals()
@@ -442,7 +442,7 @@ def cmd_companies(args):
     from sellbird.state import DB_PATH
 
     if not DB_PATH.exists():
-        print("\n  No database yet: run 'sellbird discover' or 'sellbird run' first.\n")
+        print("\n  No database yet: run 'scaleup discover' or 'scaleup run' first.\n")
         return
     rows = asyncio.run(build_register(sqlite_query(DB_PATH), load_config()))
     out = Path(args.out) if args.out else (
@@ -487,7 +487,7 @@ def cmd_export(args):
         print(f"\n  Exported {count} prospect(s) to {args.out}  ({scope})")
         if count == 0 and not args.all:
             print("  Tip: no deliverable emails yet? Add a REOON_API_KEY to .env so")
-            print("  Sellbird can verify addresses, or use --all for the raw list.\n")
+            print("  Scaleup can verify addresses, or use --all for the raw list.\n")
         else:
             print("  The CSV imports directly into Instantly, Smartlead, or any sequencer.\n")
 
@@ -551,7 +551,7 @@ def cmd_outbox(args):
             print(f"\n  Approved {n} email(s). They'll send on schedule.")
             held = await state.count_held_for_review()
             if held:
-                print(f"  {held} email(s) Sellbird held for review were left out: read each one,")
+                print(f"  {held} email(s) Scaleup held for review were left out: read each one,")
                 print("  then approve it with --approve <id>.")
             print()
             return
@@ -567,7 +567,7 @@ def cmd_outbox(args):
         paused = await state.get_setting("sending_paused")
         if paused:
             print(f"\n  ⚠ SENDING PAUSED: {paused}")
-            print("  Resume with: sellbird sending resume")
+            print("  Resume with: scaleup sending resume")
 
         pending = await state.get_outbox(status="pending_review", limit=50)
         approved = await state.get_outbox(status="approved", limit=10)
@@ -582,8 +582,8 @@ def cmd_outbox(args):
             for line in body_preview.splitlines():
                 print(f"    {line}")
         if pending:
-            print("\n  Approve: sellbird outbox --approve <id>   |   all: sellbird outbox --approve-all")
-            print("  Reject:  sellbird outbox --reject <id>\n")
+            print("\n  Approve: scaleup outbox --approve <id>   |   all: scaleup outbox --approve-all")
+            print("  Reject:  scaleup outbox --reject <id>\n")
         else:
             print("  Nothing awaiting review.\n")
 
@@ -615,7 +615,7 @@ def cmd_profile(args):
         companies, observations, _ = await run_profile_stage(
             state, limit=args.limit, stale_days=args.stale_days, config=config)
         print(f"  Read {companies} sites → {observations} observations (free)")
-        print("\n  See what turned up: sellbird dashboard → Signals\n")
+        print("\n  See what turned up: scaleup dashboard → Signals\n")
 
     asyncio.run(_profile())
 
@@ -643,12 +643,12 @@ def cmd_discover(args):
                           + (f" {m['signup_tag']}" if m.get("signup_tag") else ""))
                 if m["caveat"]:
                     print(f"    Note: {m['caveat']}")
-            print("\n  Run one with: sellbird discover --provider <key> --estimate\n")
+            print("\n  Run one with: scaleup discover --provider <key> --estimate\n")
             return
 
         if args.provider not in PROVIDERS:
             print(f"\n  Unknown provider {args.provider!r}. "
-                  f"See: sellbird discover --providers\n")
+                  f"See: scaleup discover --providers\n")
             return
 
         # Fail before collection; estimates need no credentials.
@@ -665,7 +665,7 @@ def cmd_discover(args):
             print(f"  Missing or empty: {names}")
             print("  Put a real value in .env (template placeholders don't"
                   " count), then retry.")
-            print("  All providers and their keys: sellbird discover --providers")
+            print("  All providers and their keys: scaleup discover --providers")
             print("  " + "!" * 68 + "\n")
             raise SystemExit(1)
 
@@ -741,13 +741,13 @@ def cmd_discover(args):
             print("  " + "=" * 68 + "\n")
             raise SystemExit(1)
 
-        print("\n  Next: sellbird dashboard → Signals → cohort builder\n")
+        print("\n  Next: scaleup dashboard → Signals → cohort builder\n")
 
     asyncio.run(_discover())
 
 
 def cmd_signals(args):
-    """Review the signal vocabulary — Sellbird proposes, you confirm.
+    """Review the signal vocabulary — Scaleup proposes, you confirm.
 
     Nothing is collected until a signal is confirmed, so a fresh install
     prospects against nothing until someone makes these decisions.
@@ -800,9 +800,9 @@ def cmd_signals(args):
             print(f"          {r['cost_note']}")
 
         if by_status["proposed"]:
-            print("\n  Confirm with: sellbird signals --confirm CODE[,CODE...]")
-            print("  Everything free: sellbird signals --confirm free")
-            print("  Details and descriptions: sellbird dashboard → Signals\n")
+            print("\n  Confirm with: scaleup signals --confirm CODE[,CODE...]")
+            print("  Everything free: scaleup signals --confirm free")
+            print("  Details and descriptions: scaleup dashboard → Signals\n")
         else:
             print("")
 
@@ -859,10 +859,10 @@ def cmd_warmup(args):
     domain = (args.domain or sender.rpartition("@")[2]).strip().lower().rstrip(".")
     if not args.domain and domain == "yourcompany.com":     # the template's placeholder, not yours
         print("\n  No sending address set yet (persona.email is still the example)."
-              "\n  Run 'sellbird setup', or pass your domain: sellbird warmup yourdomain.com\n")
+              "\n  Run 'scaleup setup', or pass your domain: scaleup warmup yourdomain.com\n")
         raise SystemExit(1)
     if not d.DOMAIN_RE.match(domain):
-        print("\n  No valid sending domain found. Pass one: sellbird warmup yourdomain.com\n")
+        print("\n  No valid sending domain found. Pass one: scaleup warmup yourdomain.com\n")
         raise SystemExit(1)
 
     async def _history():
@@ -909,7 +909,7 @@ def cmd_warmup(args):
     print("      it shows Gmail's spam rate and domain reputation once you send volume.")
     print("    - Inbox placement: send one email to a seed test (mail-tester.com is free)")
     print("      and aim for 9/10+. TrulyInbox shows the warmup inbox rate, and with it")
-    print("      connected (sellbird trulyinbox connect) Sellbird reads it into this report.")
+    print("      connected (scaleup trulyinbox connect) Scaleup reads it into this report.")
     print("      Wait for ~95%+ inbox for a week before relying on cold sends.\n")
     if failed or unknown:
         raise SystemExit(1)
@@ -956,7 +956,7 @@ def cmd_trulyinbox(args):
         await state.init_db()
         if args.trulyinbox_action == "other":
             await ti.set_choice(state, "other")
-            print("\n  Noted: you use another warmup service. Sellbird won't ask about "
+            print("\n  Noted: you use another warmup service. Scaleup won't ask about "
                   "TrulyInbox again.\n")
             return 0
         if args.trulyinbox_action == "connect":
@@ -986,7 +986,7 @@ def cmd_trulyinbox(args):
             try:
                 _write_env_file(updates)
             except OSError as e:
-                print(f"\n  The key works, but Sellbird couldn't save it to .env: {e}\n")
+                print(f"\n  The key works, but Scaleup couldn't save it to .env: {e}\n")
                 return 1
             await ti.set_choice(state, "connected")
             print("\n  Connected. " + d.check_warmup_service(health, warmup).detail + "\n")
@@ -1005,8 +1005,8 @@ def cmd_trulyinbox(args):
 def cmd_precleared_key(args):
     """Get a free Precleared key for an email address and save it to .env.
 
-    The same one-step key as `sellbird setup` offers, for after setup: when the
-    keyless allowance runs out, or for a coding agent setting Sellbird up
+    The same one-step key as `scaleup setup` offers, for after setup: when the
+    keyless allowance runs out, or for a coding agent setting Scaleup up
     (`--email` asks nothing). The key is saved, never printed.
     """
     import os
@@ -1021,7 +1021,7 @@ def cmd_precleared_key(args):
     load_dotenv(PROJECT_ROOT / ".env")
     if (_read_env_file().get("PRECLEARED_API_KEY", "").strip("'\" ")
             or os.getenv("PRECLEARED_API_KEY", "").strip()):
-        print("\n  You already have a Precleared key (PRECLEARED_API_KEY), so Sellbird kept it.")
+        print("\n  You already have a Precleared key (PRECLEARED_API_KEY), so Scaleup kept it.")
         print("  To get a new one, delete that line from .env and run this again.\n")
         raise SystemExit(0)
 
@@ -1036,7 +1036,7 @@ def cmd_precleared_key(args):
 
     email = (args.email or "").strip()
     if not email:
-        print("\n  Sellbird can get you a free Precleared key: 100 checks a day for the")
+        print("\n  Scaleup can get you a free Precleared key: 100 checks a day for the")
         print("  first 14 days, then 25 a day. Precleared receives your email address")
         print("  to make the key (privacy: https://precleared.dev/privacy).")
         try:
@@ -1056,15 +1056,15 @@ def cmd_precleared_key(args):
     try:
         _write_env_file({"PRECLEARED_API_KEY": result.key})
     except OSError as e:
-        print(f"\n  Precleared made the key, but Sellbird couldn't save it to .env ({e}).")
+        print(f"\n  Precleared made the key, but Scaleup couldn't save it to .env ({e}).")
         print(f"  Fix that and run this again, or get a key at {GET_KEY_URL}.\n")
         raise SystemExit(1)
     print("\n  Done: your free Precleared key is saved in .env as PRECLEARED_API_KEY.")
-    print("  It gives Sellbird 100 checks a day for 14 days, then 25 a day.")
+    print("  It gives Scaleup 100 checks a day for 14 days, then 25 a day.")
     if enabled is False:
-        print("  The check itself is off: turn it on with `sellbird setup` or set")
+        print("  The check itself is off: turn it on with `scaleup setup` or set")
         print("  compliance.precleared.enabled: true in your config.")
-    print("  If Sellbird is running, restart it so it uses the key.\n")
+    print("  If Scaleup is running, restart it so it uses the key.\n")
     raise SystemExit(0)
 
 
@@ -1099,7 +1099,7 @@ def _carry_over_from_harvey():
                      + ", ".join(sellbird.LEGACY_ENV)
                      + ". Rename them when convenient.")
     for note in notes:
-        print(f"Sellbird (formerly Harvey): {note}", file=sys.stderr)
+        print(f"Scaleup (formerly Harvey): {note}", file=sys.stderr)
 
 
 def cmd_import(args):
@@ -1168,9 +1168,9 @@ def cmd_suppressions(args):
             print(f"\n  {'Suppressed' if added else 'Already suppressed'}: {key} ({kind}).\n")
         elif args.suppression_action == "remove":
             if await state.remove_suppression(args.value):
-                print("\n  Removed. Sellbird may email them again.\n")
+                print("\n  Removed. Scaleup may email them again.\n")
             else:
-                print(f"\n  No suppression with id {args.value}. Run `sellbird suppressions` to see ids.\n")
+                print(f"\n  No suppression with id {args.value}. Run `scaleup suppressions` to see ids.\n")
                 return 1
         else:
             rows = await state.list_suppressions(limit=1000)
@@ -1211,8 +1211,8 @@ def cmd_leads(args):
             sys.exit(1)
         return
     if not result:
-        print("\n  No leads yet. Add one with 'sellbird leads add --email ...', or point your form\n"
-              "  tool's notification emails at an inbox Sellbird reads (docs/inbound-leads.md).\n")
+        print("\n  No leads yet. Add one with 'scaleup leads add --email ...', or point your form\n"
+              "  tool's notification emails at an inbox Scaleup reads (docs/inbound-leads.md).\n")
         return
     words = {"pending_review": "answer waits for you", "approved": "answer approved", "sent": "answered",
              "rejected": "answer rejected", "cancelled": "answer cancelled"}
@@ -1243,7 +1243,7 @@ def cmd_mentions(args):
             if wait:
                 return {"success": False, "message": f"A check ran a moment ago. Try again in {wait} minute(s)."}
             if not await state.get_mention_watches(active_only=True):
-                return {"success": False, "message": "Nothing is being watched. Add a term: sellbird mentions watch \"Your Company\""}
+                return {"success": False, "message": "Nothing is being watched. Add a term: scaleup mentions watch \"Your Company\""}
             return {"success": True, **await mentions.check(state, load_config())}
         return {"watches": await state.get_mention_watches(), "mentions": await state.get_mentions(limit=args.limit)}
 
@@ -1265,7 +1265,7 @@ def cmd_mentions(args):
     watches = result["watches"]
     if not watches:
         print("\n  Nothing is being watched. Start with your own name:\n"
-              "    sellbird mentions watch \"Your Company\"\n  See docs/mentions.md.\n")
+              "    scaleup mentions watch \"Your Company\"\n  See docs/mentions.md.\n")
         return
     print("\n  Watching:")
     for w in watches:
@@ -1309,15 +1309,15 @@ def cmd_social(args):
             print(f"\n  {title}:")
             for post in result[key]:
                 print(f"    {post['id']}  {post['platform_label']:<10} {post['body'][:70]!r}")
-    print("\n  sellbird social on|off PLAYBOOK   ·   sellbird social approve|skip POST_ID")
-    print("  Sellbird posts nothing itself. See docs/social.md.\n")
+    print("\n  scaleup social on|off PLAYBOOK   ·   scaleup social approve|skip POST_ID")
+    print("  Scaleup posts nothing itself. See docs/social.md.\n")
 
 
 def cmd_recommended(args):
-    """The service Sellbird recommends for each job, with its link."""
+    """The service Scaleup recommends for each job, with its link."""
     from sellbird import recommended
 
-    print("\n  What Sellbird recommends, one service per job. Every job has a free way too.")
+    print("\n  What Scaleup recommends, one service per job. Every job has a free way too.")
     for name in recommended.JOBS:
         j = recommended.job(name)
         print(f"\n  {j['label']}")
@@ -1337,25 +1337,25 @@ def main():
     project_root = str(PROJECT_ROOT)
 
     parser = argparse.ArgumentParser(
-        prog="sellbird",
-        description="Sellbird — the open-source outreach platform. Make the first move.",
+        prog="scaleup",
+        description="Scaleup — the open-source outreach platform. Make the first move.",
     )
     subparsers = parser.add_subparsers(dest="command")
 
-    # sellbird install
+    # scaleup install
     sub = subparsers.add_parser("install", help="Install dependencies")
     sub.set_defaults(func=cmd_install)
 
-    # sellbird setup
+    # scaleup setup
     sub = subparsers.add_parser("setup", help="Run the interactive setup wizard")
     sub.set_defaults(func=cmd_setup)
 
-    # sellbird run
-    sub = subparsers.add_parser("run", help="Start Sellbird's heartbeat loop")
+    # scaleup run
+    sub = subparsers.add_parser("run", help="Start Scaleup's heartbeat loop")
     sub.set_defaults(func=cmd_run)
 
-    # sellbird train <url>
-    sub = subparsers.add_parser("train", help="Train Sellbird on a website")
+    # scaleup train <url>
+    sub = subparsers.add_parser("train", help="Train Scaleup on a website")
     sub.add_argument("url", help="Website URL to crawl and learn from")
     sub.add_argument(
         "max_pages",
@@ -1375,7 +1375,7 @@ def main():
     )
     sub.set_defaults(func=cmd_train)
 
-    # sellbird dashboard
+    # scaleup dashboard
     sub = subparsers.add_parser("dashboard", help="Open the web dashboard")
     sub.add_argument("--host", default="127.0.0.1",
                      help="Loopback address to listen on (default: 127.0.0.1; "
@@ -1385,7 +1385,7 @@ def main():
                      help="Print the unlock link (with its token) and exit")
     sub.set_defaults(func=cmd_dashboard)
 
-    # sellbird status
+    # scaleup status
     sub = subparsers.add_parser("status", help="Show pipeline status")
     sub.add_argument(
         "--check", action="store_true",
@@ -1394,7 +1394,7 @@ def main():
     )
     sub.set_defaults(func=cmd_status)
 
-    # sellbird export
+    # scaleup export
     sub = subparsers.add_parser(
         "export", help="Export prospects as a sequencer-ready CSV"
     )
@@ -1408,33 +1408,33 @@ def main():
     sub.add_argument("--all", action="store_true", help="Export the raw list without filters, including opted-out contacts (not for outreach)")
     sub.set_defaults(func=cmd_export)
 
-    # sellbird companies
+    # scaleup companies
     sub = subparsers.add_parser(
         "companies", help="Export the company register: every company, why it fits, and why it wasn't contacted"
     )
     sub.add_argument("--out", default="", help="Output file (default: data/exports/company-register-<date>.csv)")
     sub.set_defaults(func=cmd_companies)
 
-    # sellbird gmail auth|test
+    # scaleup gmail auth|test
     sub = subparsers.add_parser("gmail", help="Gmail provider setup")
     sub.add_argument("gmail_action", choices=["auth", "test"],
                      help="auth: one-time OAuth; test: verify connection")
     sub.set_defaults(func=cmd_gmail)
 
-    # sellbird microsoft auth|test
+    # scaleup microsoft auth|test
     sub = subparsers.add_parser("microsoft", help="Microsoft 365 provider setup")
     sub.add_argument("microsoft_action", choices=["auth", "test"],
                      help="auth: one-time sign-in; test: verify connection")
     sub.set_defaults(func=cmd_microsoft)
 
-    # sellbird outbox
+    # scaleup outbox
     sub = subparsers.add_parser("outbox", help="Review/approve queued emails")
     sub.add_argument("--approve", metavar="ID", default="", help="Approve one item")
     sub.add_argument("--approve-all", action="store_true", help="Approve all pending")
     sub.add_argument("--reject", metavar="ID", default="", help="Reject one item")
     sub.set_defaults(func=cmd_outbox)
 
-    # sellbird sending pause|resume|status
+    # scaleup sending pause|resume|status
     sub = subparsers.add_parser("discover", help="Find businesses matching your ICP")
     sub.add_argument("--provider", default="osm",
                      help="Discovery provider (default: osm — free, no account)")
@@ -1473,7 +1473,7 @@ def main():
     sub.set_defaults(func=cmd_profile)
 
     sub = subparsers.add_parser(
-        "signals", help="Review/confirm which signals Sellbird prospects against")
+        "signals", help="Review/confirm which signals Scaleup prospects against")
     sub.add_argument("--confirm", metavar="CODES", default="",
                      help="Comma-separated codes to confirm ('all' or 'free' accepted)")
     sub.add_argument("--reject", metavar="CODES", default="",
@@ -1498,7 +1498,7 @@ def main():
     sub.set_defaults(func=cmd_warmup)
 
     sub = subparsers.add_parser(
-        "trulyinbox", help="Warmup service: connect TrulyInbox so Sellbird can read the inbox rate")
+        "trulyinbox", help="Warmup service: connect TrulyInbox so Scaleup can read the inbox rate")
     sub.add_argument("trulyinbox_action", nargs="?", default="status",
                      choices=["status", "connect", "other"],
                      help="connect a key, 'other' if you use another warmup service, "
@@ -1512,7 +1512,7 @@ def main():
                      help="Email address for the key (asked if not given)")
     sub.set_defaults(func=cmd_precleared_key)
 
-    # sellbird usage
+    # scaleup usage
     sub = subparsers.add_parser("usage", help="Show brain usage and quota (Claude or Codex)")
     sub.add_argument("--days", type=int, default=30, help="Breakdown window (default: 30)")
     sub.set_defaults(func=cmd_usage)
@@ -1522,17 +1522,17 @@ def main():
     sub.add_argument("mcp_action", nargs="?", choices=["install", "uninstall"],
                      help="Add or remove the server in your coding agent's config")
     sub.add_argument("client", nargs="?", choices=["claude", "claude-desktop", "codex"],
-                     help="Which agent (default: Claude Code only; sellbird connect does all)")
+                     help="Which agent (default: Claude Code only; scaleup connect does all)")
     sub.add_argument("--print", dest="print_config", action="store_true",
                      help="Print the config to add by hand; change nothing")
     sub.add_argument("--yes", action="store_true", help="Apply without asking")
     sub.set_defaults(func=cmd_mcp)
 
     sub = subparsers.add_parser(
-        "connect", help="Add Sellbird to Claude Code, Claude desktop and Codex in one step")
+        "connect", help="Add Scaleup to Claude Code, Claude desktop and Codex in one step")
     sub.add_argument("agent", nargs="?", choices=["claude", "claude-desktop", "codex"],
                      help="Just this one (default: every agent found here)")
-    sub.add_argument("--remove", action="store_true", help="Take Sellbird out again")
+    sub.add_argument("--remove", action="store_true", help="Take Scaleup out again")
     sub.add_argument("--yes", action="store_true", help="Apply without asking")
     sub.set_defaults(func=cmd_connect)
 
@@ -1574,10 +1574,10 @@ def main():
     sub.add_argument("target", nargs="?", default="", help="A playbook's key, or a post's id")
     sub.set_defaults(func=cmd_social)
 
-    sub = subparsers.add_parser("recommended", help="The service Sellbird recommends for each job, with its link")
+    sub = subparsers.add_parser("recommended", help="The service Scaleup recommends for each job, with its link")
     sub.set_defaults(func=cmd_recommended)
 
-    sub = subparsers.add_parser("suppressions", help="Addresses and domains Sellbird never emails")
+    sub = subparsers.add_parser("suppressions", help="Addresses and domains Scaleup never emails")
     sub.add_argument("suppression_action", nargs="?", default="list", choices=["list", "add", "remove"])
     sub.add_argument("value", nargs="?", default="", help="add: an address or domain; remove: its id")
     sub.set_defaults(func=cmd_suppressions)
@@ -1610,10 +1610,10 @@ def main():
     if args.command is None:
         parser.print_help()
         print("\n  Quick start:")
-        print("    sellbird install   — Install dependencies")
-        print("    sellbird setup     — Configure Sellbird (first time)")
-        print("    sellbird run       — Start closing deals")
-        print("    sellbird dashboard — Open the web dashboard")
+        print("    scaleup install   — Install dependencies")
+        print("    scaleup setup     — Configure Scaleup (first time)")
+        print("    scaleup run       — Start closing deals")
+        print("    scaleup dashboard — Open the web dashboard")
         print()
         sys.exit(0)
 

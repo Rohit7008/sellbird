@@ -1,4 +1,4 @@
-"""Upgrading a clone from Harvey, Sellbird's old name, must never lose data.
+"""Upgrading a clone from Harvey, Scaleup's old name, must never lose data.
 
 Covers the file moves (sellbird/legacy.py), HARVEY_* settings, and the old
 `harvey` command (the harvey/ package), including a clone that ran `git pull`
@@ -76,7 +76,7 @@ def test_waits_while_harvey_is_still_running(tmp_path, monkeypatch):
     notes = legacy.migrate_files(tmp_path)
 
     assert notes == ["Harvey is still running here (process 4242). Stop it, then run "
-                     "Sellbird again to move its files over."]
+                     "Scaleup again to move its files over."]
     assert (tmp_path / "data" / "harvey.db").exists()
     assert not (tmp_path / "data" / "sellbird.db").exists()
 
@@ -126,7 +126,7 @@ def test_old_command_says_it_moved_then_runs_sellbird(monkeypatch, capsys):
     harvey.cli.main()
 
     assert ran == ["sellbird"]
-    assert "Harvey is now Sellbird" in capsys.readouterr().err
+    assert "Harvey is now Scaleup" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("module", ["harvey", "sellbird"])
@@ -134,14 +134,14 @@ def test_both_names_run_as_modules(module):
     result = subprocess.run([sys.executable, "-m", module, "--help"], cwd=ROOT,
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
-    assert "sellbird" in result.stdout
-    assert ("Harvey is now Sellbird" in result.stderr) == (module == "harvey")
+    assert "scaleup" in result.stdout
+    assert ("Harvey is now Scaleup" in result.stderr) == (module == "harvey")
 
 
 def test_package_declares_both_commands():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
     assert project["project"]["name"] == "sellbird"
-    assert project["project"]["scripts"] == {"sellbird": "sellbird.cli:main",
+    assert project["project"]["scripts"] == {"scaleup": "sellbird.cli:main", "sellbird": "sellbird.cli:main",
                                              "harvey": "harvey.cli:main"}
     assert "harvey*" in project["tool"]["setuptools"]["packages"]["find"]["include"]
 

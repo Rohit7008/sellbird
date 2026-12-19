@@ -18,7 +18,7 @@ class Env:
 
 
 class Graph:
-    """A tiny fake of the Graph + login endpoints Sellbird uses."""
+    """A tiny fake of the Graph + login endpoints Scaleup uses."""
 
     def __init__(self):
         self.requests = []
@@ -307,7 +307,7 @@ async def test_not_authorized_raises(graph):
     microsoft.TOKEN_FILE.unlink()
     p = provider(graph)
     assert not p.is_configured()
-    with pytest.raises(GraphError, match="sellbird microsoft auth"):
+    with pytest.raises(GraphError, match="scaleup microsoft auth"):
         await p.get_replies()
 
 

@@ -1,7 +1,7 @@
 """Verifier API keys never reach the terminal.
 
 httpx logs every request at INFO with its full URL. Reoon and ZeroBounce only
-accept their key as a query parameter, so at INFO `sellbird run` printed the
+accept their key as a query parameter, so at INFO `scaleup run` printed the
 keys in clear text on every verification. Hunter accepts a header instead.
 Two fixes: Hunter's key travels in X-API-KEY, and sellbird.main holds the
 httpx/httpcore loggers at WARNING so no request URL is echoed at all.

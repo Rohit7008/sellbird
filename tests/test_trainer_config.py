@@ -1,6 +1,6 @@
 """Retraining replaces what training learns and keeps every other setting.
 
-`sellbird train` used to rewrite the config from scratch, so retraining reset
+`scaleup train` used to rewrite the config from scratch, so retraining reset
 the email provider to instantly, quiet hours to New York and turned the
 Precleared check off. These tests pin down what training owns.
 """
@@ -13,7 +13,7 @@ from sellbird.trainer import write_trained_config
 
 LEARNED = {
     "persona": {
-        "name": "Sellbird", "company": "Acme Roofing", "role": "Business Development",
+        "name": "Scaleup", "company": "Acme Roofing", "role": "Business Development",
         "email": "sellbird@acme.com", "linkedin": "linkedin.com/in/sellbird-acme-com",
         "tone": "warm, direct",
     },
@@ -108,7 +108,7 @@ def test_retraining_keeps_every_setting_training_does_not_learn(tmp_path):
 
 
 def test_brain_selection_comes_from_the_trainer(tmp_path):
-    # `sellbird train --provider codex` must win over the file's old choice.
+    # `scaleup train --provider codex` must win over the file's old choice.
     path = tmp_path / "sellbird.local.yaml"
     write(path, TUNED)
     learned = {**LEARNED, "brain": {"provider": "codex", "model": "gpt-5.5"}}
@@ -167,8 +167,8 @@ def test_an_empty_config_needs_no_backup(tmp_path):
 
 
 def test_first_training_ignores_configs_outside_sellbirds_folder(tmp_path, monkeypatch):
-    # Running `sellbird train` from another project's folder must not copy that
-    # project's provider or sender identity into Sellbird.
+    # Running `scaleup train` from another project's folder must not copy that
+    # project's provider or sender identity into Scaleup.
     elsewhere = tmp_path / "other-project"
     elsewhere.mkdir()
     write(elsewhere / "sellbird.local.yaml", TUNED)

@@ -1,11 +1,11 @@
-"""`sellbird connect`: put Sellbird into every agent on this machine in one step.
+"""`scaleup connect`: put Scaleup into every agent on this machine in one step.
 
 It finds Claude Code, Claude desktop and Codex (the Codex CLI and the Codex
 app share ~/.codex/config.toml), shows what it will add to each, and adds them
-all on one yes. `sellbird connect claude-desktop` (or `claude`, `codex`) does
-one; `--remove` takes Sellbird out again.
+all on one yes. `scaleup connect claude-desktop` (or `claude`, `codex`) does
+one; `--remove` takes Scaleup out again.
 
-The writing is `mcp_install`'s: the same merge, backup, refusal of a Sellbird
+The writing is `mcp_install`'s: the same merge, backup, refusal of a Scaleup
 entry this command didn't write, re-read and verify. No entry holds a token:
 the MCP server reads the agent token from the home folder at runtime, and the
 entry names that folder (SELLBIRD_HOME).
@@ -32,15 +32,15 @@ from sellbird.workspace_home import NotOnHosted, require_self_hosted
 
 TARGETS = ("claude", "claude_desktop", "codex")
 NONE_FOUND = ("No agent found on this machine: no Claude Code, no Claude desktop, no Codex.\n"
-              "Install one, then run sellbird connect again. To add Sellbird by hand, "
-              "sellbird mcp install --print shows the entry.")
-CHATGPT_NOTE = ("ChatGPT and claude.ai in a browser can't reach Sellbird on this machine. "
+              "Install one, then run scaleup connect again. To add Scaleup by hand, "
+              "scaleup mcp install --print shows the entry.")
+CHATGPT_NOTE = ("ChatGPT and claude.ai in a browser can't reach Scaleup on this machine. "
                 "Use Codex: it comes with a ChatGPT plan.")
 AFTER = {
-    "claude": "In Claude Code, start a new session and ask: \"Open Sellbird\".",
+    "claude": "In Claude Code, start a new session and ask: \"Open Scaleup\".",
     "claude_desktop": ("In Claude desktop, quit it completely and open it again, then ask: "
-                       "\"Open Sellbird\"."),
-    "codex": "In Codex, start a new session and ask: \"Open Sellbird\".",
+                       "\"Open Scaleup\"."),
+    "codex": "In Codex, start a new session and ask: \"Open Scaleup\".",
 }
 
 
@@ -84,7 +84,7 @@ def other_home(change: mi.PlannedChange) -> str:
 
 def install_gone(change: mi.PlannedChange) -> bool:
     """The entry being replaced starts a program that is no longer there:
-    that Sellbird was moved or deleted, so Reconnect is the fix."""
+    that Scaleup was moved or deleted, so Reconnect is the fix."""
     try:
         old = json.loads(change.old_json) if change.old_json else None
     except ValueError:
@@ -100,8 +100,8 @@ def _keep_other_install(change: mi.PlannedChange) -> mi.PlannedChange:
         return change
     agent = change.client.replace("_", "-")
     return mi.PlannedChange(change.client, "none", change.path, "",
-                            f"left alone: it uses a Sellbird with another folder ({elsewhere}). "
-                            f"To remove it anyway: sellbird connect {agent} --remove")
+                            f"left alone: it uses a Scaleup with another folder ({elsewhere}). "
+                            f"To remove it anyway: scaleup connect {agent} --remove")
 
 
 def run_command(target: str | None = None, *, remove: bool = False, yes: bool = False,
@@ -110,7 +110,7 @@ def run_command(target: str | None = None, *, remove: bool = False, yes: bool = 
                 isatty: Callable[[], bool] | None = None,
                 ask: Callable[[str], str] = input, out: Callable[[str], None] = print,
                 now: datetime | None = None) -> int:
-    """`sellbird connect [claude|claude-desktop|codex] [--remove] [--yes]`.
+    """`scaleup connect [claude|claude-desktop|codex] [--remove] [--yes]`.
 
     0: everything asked for is in place (or nothing needed doing).
     1: something was refused or failed, or the person said no.
@@ -138,15 +138,15 @@ def run_command(target: str | None = None, *, remove: bool = False, yes: bool = 
                     platform=platform) for t in targets]
     if remove and not target:
         # Removing from every agent takes out only the entries for this
-        # Sellbird: another install's entry stays unless that agent is named.
+        # Scaleup: another install's entry stays unless that agent is named.
         changes = [_keep_other_install(c) for c in changes]
     todo = [c for c in changes if c.action not in ("none", "refuse")]
 
-    verb = "Remove Sellbird from" if remove else "Connect Sellbird to"
+    verb = "Remove Scaleup from" if remove else "Connect Scaleup to"
     names = ", ".join(mi.CLIENT_NAMES[c.client] for c in changes)
     out(f"{verb}: {names}")
     if not remove:
-        out(f"Sellbird's folder: {PROJECT_ROOT} (passed as {HOME_ENV}; no key or token "
+        out(f"Scaleup's folder: {PROJECT_ROOT} (passed as {HOME_ENV}; no key or token "
             "goes into any config).")
     for c in changes:
         name = mi.CLIENT_NAMES[c.client]
@@ -160,7 +160,7 @@ def run_command(target: str | None = None, *, remove: bool = False, yes: bool = 
             out(f"{name}: {where}")
             elsewhere = other_home(c)
             if elsewhere:
-                out(f"Note: {name} uses a Sellbird with another folder ({elsewhere}). "
+                out(f"Note: {name} uses a Scaleup with another folder ({elsewhere}). "
                     "This points it at this one instead.")
             out(c.preview)
 
@@ -177,8 +177,8 @@ def run_command(target: str | None = None, *, remove: bool = False, yes: bool = 
             out(mi.NOT_TTY)
             return 2
         question = ("Remove these? [y/N] " if remove else
-                    ("Add Sellbird to these? [y/N] " if len(todo) > 1 else
-                     f"Add Sellbird to {mi.CLIENT_NAMES[todo[0].client]}? [y/N] "))
+                    ("Add Scaleup to these? [y/N] " if len(todo) > 1 else
+                     f"Add Scaleup to {mi.CLIENT_NAMES[todo[0].client]}? [y/N] "))
         if ask(question).strip().lower() not in ("y", "yes"):
             out("Nothing was changed.")
             return 1
@@ -198,7 +198,7 @@ def run_command(target: str | None = None, *, remove: bool = False, yes: bool = 
         for client in done:
             out(f"  {AFTER[client]}")
         out(f"  {CHATGPT_NOTE}")
-        out("  To take it out again: sellbird connect --remove")
+        out("  To take it out again: scaleup connect --remove")
     return 1 if failed else 0
 
 
@@ -210,18 +210,18 @@ def offer(*, out: Callable[[str], None] = print, **kwargs) -> int | None:
                    platform=kwargs.get("platform", sys.platform))
     if not found:
         return None
-    out("Sellbird works best inside your agent: ask it to open the dashboard, show what "
+    out("Scaleup works best inside your agent: ask it to open the dashboard, show what "
         "needs you, or draft a reply.")
     code = run_command(out=out, **kwargs)
     if code != 0:
-        out("Later: sellbird connect")
+        out("Later: scaleup connect")
     return code
 
 
 # ── The dashboard's Connect buttons (Set up, Your agent) ──
 
 LABELS = {"connected": "Connected", "not_connected": "Not connected",
-          "elsewhere": "Points at another Sellbird folder", "moved": "Points at an older copy",
+          "elsewhere": "Points at another Scaleup folder", "moved": "Points at an older copy",
           "blocked": "Can't connect"}
 BUTTON = {"connected": "remove", "not_connected": "connect", "elsewhere": "reconnect",
           "moved": "reconnect", "blocked": ""}

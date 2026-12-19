@@ -5,12 +5,12 @@ Setup (one-time):
 2. OAuth consent screen (internal or testing) → create an OAuth client of
    type "Desktop app". Put its id/secret in .env as GMAIL_CLIENT_ID /
    GMAIL_CLIENT_SECRET.
-3. Run ``sellbird gmail auth`` — opens a browser, stores the refresh token
-   in data/gmail_token.json. Done: Sellbird can send and read.
+3. Run ``scaleup gmail auth`` — opens a browser, stores the refresh token
+   in data/gmail_token.json. Done: Scaleup can send and read.
 
 Deliverability notes: use a mailbox on a dedicated SECONDARY domain (never
 your main one), configure SPF/DKIM/DMARC, ramp volume slowly, and watch
-Google Postmaster Tools. Sellbird's outbox pacing + kill switches handle the
+Google Postmaster Tools. Scaleup's outbox pacing + kill switches handle the
 rest.
 """
 
@@ -146,12 +146,12 @@ class GmailProvider(MailProvider):
         stored = self._load()
         if not stored:
             self._token_problem = missing_token_text(
-                self._tokens, "not signed in to Gmail. Run 'sellbird gmail auth'.")
+                self._tokens, "not signed in to Gmail. Run 'scaleup gmail auth'.")
             logger.error("Gmail: " + self._token_problem)
             return None
         # Why there's no token, for whoever asked (get_replies says it).
         unreachable = ("couldn't reach Google to refresh the Gmail sign-in{}; "
-                       "Sellbird tries again next cycle.")
+                       "Scaleup tries again next cycle.")
         try:
             async with self._client() as client:
                 resp = await client.post(TOKEN_URL, data={
@@ -166,7 +166,7 @@ class GmailProvider(MailProvider):
             return None
         if resp.status_code in (400, 401, 403):
             fix = ("Connect this inbox again." if self._tokens
-                   else "Run 'sellbird gmail auth'.")
+                   else "Run 'scaleup gmail auth'.")
             self._token_problem = (f"Google rejected the saved Gmail sign-in ({resp.status_code}). "
                                    + fix)
             logger.error(f"Gmail token refresh rejected ({resp.status_code}). " + fix)
@@ -308,7 +308,7 @@ class GmailProvider(MailProvider):
         """
         if not await self._token():
             raise GmailError(self._token_problem
-                             or "not signed in to Gmail. Run 'sellbird gmail auth'.")
+                             or "not signed in to Gmail. Run 'scaleup gmail auth'.")
         self._pending = None
         recent_full = (self._last_full_read
                        and time.time() - self._last_full_read < FULL_READ_EVERY_SECONDS)
@@ -433,7 +433,7 @@ class GmailProvider(MailProvider):
             if got is _GONE:
                 continue
             msg, labels = got
-            # Sellbird's own mail and drafts aren't replies; a message added
+            # Scaleup's own mail and drafts aren't replies; a message added
             # outside the inbox counts once it's moved in (labelsAdded).
             if labels & _NOT_REPLIES or (not moved_in and "INBOX" not in labels):
                 continue
@@ -546,7 +546,7 @@ class GmailProvider(MailProvider):
                     charset = "utf-8"
             except (LookupError, ValueError, TypeError):   # unknown, or a null in the name
                 charset = "utf-8"
-            # Sellbird keeps 5,000 characters of a body; decode no further than
+            # Scaleup keeps 5,000 characters of a body; decode no further than
             # that could need.
             raw = raw[:MAX_DECODE_BYTES]
             try:
@@ -572,7 +572,7 @@ class GmailProvider(MailProvider):
             return False, "GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET missing from .env"
         if not self._load():
             return False, missing_token_text(
-                self._tokens, "Not authorized yet — run 'sellbird gmail auth'")
+                self._tokens, "Not authorized yet — run 'scaleup gmail auth'")
         data = await self._request("GET", "/profile")
         if data and data.get("emailAddress"):
             return True, f"Connected as {data['emailAddress']}"
@@ -641,7 +641,7 @@ def run_auth_flow(client_id: str, client_secret: str, *,
             self.send_header("Content-Type", "text/html")
             self.end_headers()
             self.wfile.write(
-                b"<h2>Sellbird is connected to Gmail.</h2>You can close this tab.")
+                b"<h2>Scaleup is connected to Gmail.</h2>You can close this tab.")
             done.set()
 
         def log_message(self, *args):
@@ -675,7 +675,7 @@ def run_auth_flow(client_id: str, client_secret: str, *,
         return False
     data = resp.json()
     if not data.get("refresh_token"):
-        print("  Google returned no refresh token. Remove Sellbird from your"
+        print("  Google returned no refresh token. Remove Scaleup from your"
               " account's third-party access list and retry.")
         return False
     record = {

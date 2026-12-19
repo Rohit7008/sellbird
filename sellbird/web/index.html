@@ -55,8 +55,8 @@
   <div class="card" style="max-width:500px;width:100%">
     <h2>Dashboard locked</h2>
     <p class="lede" id="lock-reason" role="alert"></p>
-    <p class="lede">Open the link that <code>sellbird dashboard</code> printed in your terminal,
-      or run <code>sellbird dashboard --url</code> to print it again. You can also paste the
+    <p class="lede">Open the link that <code>scaleup dashboard</code> printed in your terminal,
+      or run <code>scaleup dashboard --url</code> to print it again. You can also paste the
       token from <code>data/dashboard-token</code>:</p>
     <form onsubmit="unlockWithToken(event)" class="form-row">
       <div class="form-group" style="margin-bottom:0">
@@ -259,7 +259,7 @@
       <h1 tabindex="-1">Opt-outs and bounces</h1>
       <p>Everyone Scaleup will never email again, and why. This is the record to show if anyone asks.</p>
     </div>
-    <div class="page-actions"><button class="btn btn-secondary btn-sm" onclick="downloadCsv('/api/export/suppressions.csv', 'sellbird-never-email.csv', this)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export</button></div>
+    <div class="page-actions"><button class="btn btn-secondary btn-sm" onclick="downloadCsv('/api/export/suppressions.csv', 'scaleup-never-email.csv', this)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Export</button></div>
   </div>
   <div id="neveremail-body"></div>
 </div>
@@ -495,7 +495,7 @@
     <div class="settings-row">
       <div>
         <h3>Gmail / Google Workspace <span class="tag accent">Recommended</span> <span id="gmail-status" class="email-tag"></span></h3>
-        <p class="desc">Use a mailbox on a dedicated secondary domain. Create an OAuth client (type "Desktop app") in Google Cloud Console → Gmail API, paste the id and secret, save, then sign in under Set up, Inboxes (or run <code>sellbird gmail auth</code>).</p>
+        <p class="desc">Use a mailbox on a dedicated secondary domain. Create an OAuth client (type "Desktop app") in Google Cloud Console → Gmail API, paste the id and secret, save, then sign in under Set up, Inboxes (or run <code>scaleup gmail auth</code>).</p>
       </div>
       <div class="fields">
         <div class="form-group"><label class="form-label" for="gmail-id">Client ID</label>
@@ -546,7 +546,7 @@
     <div class="settings-row">
       <div>
         <h3>Microsoft 365 / Outlook <span id="m365-status" class="email-tag"></span></h3>
-        <p class="desc">Microsoft turned off password sign-in for IMAP, so Outlook mailboxes connect with OAuth. In <a href="https://entra.microsoft.com" target="_blank" rel="noopener noreferrer">Entra</a> → App registrations, register an app for your organization only and add the redirect URI <code>http://localhost:8766</code> as "Public client/native". Paste both IDs here, save, then sign in under Set up, Inboxes (or run <code>sellbird microsoft auth</code>). No client secret is needed.</p>
+        <p class="desc">Microsoft turned off password sign-in for IMAP, so Outlook mailboxes connect with OAuth. In <a href="https://entra.microsoft.com" target="_blank" rel="noopener noreferrer">Entra</a> → App registrations, register an app for your organization only and add the redirect URI <code>http://localhost:8766</code> as "Public client/native". Paste both IDs here, save, then sign in under Set up, Inboxes (or run <code>scaleup microsoft auth</code>). No client secret is needed.</p>
       </div>
       <div class="fields">
         <div class="form-group"><label class="form-label" for="m365-client">Application (client) ID</label>
@@ -668,7 +668,6 @@
 
   <div class="help-section">
     <h2>News and updates</h2>
-    <p>New releases, features and the roadmap are posted first on X: <a href="https://x.com/sellbirdagent" target="_blank" rel="noopener">follow @sellbirdagent</a>. Questions and bugs go to <a href="https://github.com/ethanplusai/sellbird/issues" target="_blank" rel="noopener">GitHub issues</a>.</p>
   </div>
 
   <div class="help-section">
@@ -735,7 +734,7 @@
     <h2>Common issues</h2>
 
     <details>
-      <summary>"command not found: sellbird"</summary>
+      <summary>"command not found: scaleup"</summary>
       <div class="faq-body">You need to activate the virtual environment first: <code>source .venv/bin/activate</code></div>
     </details>
 
@@ -751,7 +750,7 @@
 
     <details>
       <summary>Codex calls fail</summary>
-      <div class="faq-body">With <code>brain.provider: codex</code>, set <code>brain.model</code> to an available model ID, including Luna, Sol, or Terra (for example <code>gpt-6.1-sol</code>), or leave it blank to select a listed model. Scaleup runs these models without tools; <code>gpt-5.5</code> also remains supported when present in your account's catalog. Run <code>codex login</code> and choose "Sign in with ChatGPT" (API-key logins are refused). Scaleup never renews your Codex login: if the log says it has expired or is due for renewal, use Codex once or run <code>codex login</code>. Scaleup needs Codex CLI 0.159.3 on macOS or Linux (Codex isn't supported on Windows; use Claude there) and refuses other versions. While Codex can't be used, Scaleup pauses (Today shows "Codex is paused" and why), leaves replies and queued emails untouched, and resumes once it's fixed; <code>sellbird status --check</code> checks on demand. If the log says isolation could not be verified, a Codex config layer is forcing a tool, hook, MCP server or custom endpoint back on. Scaleup refuses to send prompts until it is removed. Scaleup never falls back to Claude on its own.</div>
+      <div class="faq-body">With <code>brain.provider: codex</code>, set <code>brain.model</code> to an available model ID, including Luna, Sol, or Terra (for example <code>gpt-6.1-sol</code>), or leave it blank to select a listed model. Scaleup runs these models without tools; <code>gpt-5.5</code> also remains supported when present in your account's catalog. Run <code>codex login</code> and choose "Sign in with ChatGPT" (API-key logins are refused). Scaleup never renews your Codex login: if the log says it has expired or is due for renewal, use Codex once or run <code>codex login</code>. Scaleup needs Codex CLI 0.159.3 on macOS or Linux (Codex isn't supported on Windows; use Claude there) and refuses other versions. While Codex can't be used, Scaleup pauses (Today shows "Codex is paused" and why), leaves replies and queued emails untouched, and resumes once it's fixed; <code>scaleup status --check</code> checks on demand. If the log says isolation could not be verified, a Codex config layer is forcing a tool, hook, MCP server or custom endpoint back on. Scaleup refuses to send prompts until it is removed. Scaleup never falls back to Claude on its own.</div>
     </details>
 
     <details>

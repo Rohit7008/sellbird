@@ -1,4 +1,4 @@
-"""Interactive setup wizard — walks you through everything Sellbird needs."""
+"""Interactive setup wizard — walks you through everything Scaleup needs."""
 
 import asyncio
 import getpass
@@ -26,8 +26,8 @@ CONFIG_FILE = PROJECT_ROOT / "sellbird.yaml"
 
 
 def _print_sellbird(message: str):
-    """Print a message as Sellbird."""
-    print(f"\n  Sellbird: {message}")
+    """Print a message as Scaleup."""
+    print(f"\n  Scaleup: {message}")
 
 
 def _print_step(step: int, total: int, title: str):
@@ -83,9 +83,9 @@ def _read_env_file() -> dict[str, str]:
 
 
 def _config_file() -> Path:
-    """The config Sellbird loads: sellbird.local.yaml (what `sellbird train` writes)
+    """The config Scaleup loads: sellbird.local.yaml (what `scaleup train` writes)
     wins over sellbird.yaml when it exists, as in config._find_config_file.
-    Setup reads and writes this file, so its answers are the ones Sellbird uses."""
+    Setup reads and writes this file, so its answers are the ones Scaleup uses."""
     local = CONFIG_FILE.with_name("sellbird.local.yaml")
     return local if local.exists() else CONFIG_FILE
 
@@ -184,7 +184,7 @@ async def _test_claude(brain: Brain) -> bool:
 
 
 def _ask_brain_config() -> BrainConfig:
-    """Ask which subscription Sellbird thinks with. Claude is the default."""
+    """Ask which subscription Scaleup thinks with. Claude is the default."""
     _print_sellbird("I think with an AI subscription you already pay for:")
     print("    claude — your Claude plan, via Claude Code (default)")
     print("    codex  — your ChatGPT plan, via the Codex CLI")
@@ -203,7 +203,7 @@ def _ask_brain_config() -> BrainConfig:
         print("    (type claude, codex or gemini)")
     if provider == "codex":
         from sellbird.codex import SUGGESTED_MODEL
-        print(f"    {SUGGESTED_MODEL} is the Codex model Sellbird has verified as text-only")
+        print(f"    {SUGGESTED_MODEL} is the Codex model Scaleup has verified as text-only")
         print("    (no code-execution tools). Press Enter to use it, or type another.")
     while True:
         if provider == "codex":
@@ -250,12 +250,12 @@ class SetupWizard:
         print(f"""
 ╔══════════════════════════════════════════════════════════╗
 ║                                                          ║
-║   Sellbird Setup Wizard                                  ║
+║   Scaleup Setup Wizard                                  ║
 ║   Let's get you closing deals.                           ║
 ║                                                          ║
 ╚══════════════════════════════════════════════════════════╝""")
 
-        _print_sellbird("Hey. I'm Sellbird. Let's get me set up so I can start")
+        _print_sellbird("Hey. I'm Scaleup. Let's get me set up so I can start")
         _print_sellbird("closing deals for you. I'll walk you through everything.")
         _print_sellbird("This takes about 5 minutes.\n")
 
@@ -278,7 +278,7 @@ class SetupWizard:
         self._setup_cloudflare()
 
         # Step 5: Train on product
-        _print_step(5, total_steps, "Train Sellbird on Your Product")
+        _print_step(5, total_steps, "Train Scaleup on Your Product")
         await self._setup_product()
 
         # Step 6: Configure behavior
@@ -367,7 +367,7 @@ class SetupWizard:
             raise SystemExit(1)
 
         # A real (subscription, not API-billed) call through the same
-        # isolated runtime Sellbird uses for every prompt.
+        # isolated runtime Scaleup uses for every prompt.
         print("  Testing Codex (isolated, no tools)...", end=" ", flush=True)
         state = StateManager()
         await state.init_db()
@@ -476,7 +476,7 @@ class SetupWizard:
             self.env_vars["CLOUDFLARE_API_TOKEN"] = ""
 
     async def _setup_product(self):
-        """Train Sellbird on the product — either via URL or manual entry."""
+        """Train Scaleup on the product — either via URL or manual entry."""
         _print_sellbird("Now the important part — I need to learn about what you're selling.")
         _print_sellbird("I can either crawl your website and figure it out myself,")
         _print_sellbird("or you can tell me the basics manually.\n")
@@ -568,7 +568,7 @@ class SetupWizard:
                 booking_url = _ask("Booking URL")
                 booking_method = "calendar_link"
             else:
-                print("\n  How should Sellbird suggest meeting times?")
+                print("\n  How should Scaleup suggest meeting times?")
                 print("    1. Suggest specific times ('How about Thursday at 2pm?')")
                 print("    2. Ask for their preference ('What does your calendar look like?')")
                 method_choice = _ask("Method (1/2)", default="1")
@@ -641,7 +641,7 @@ class SetupWizard:
         _print_sellbird("Got it. I have everything I need about your product.")
 
     def _setup_behavior(self):
-        """Configure Sellbird's operational behavior."""
+        """Configure Scaleup's operational behavior."""
         _print_sellbird("Last thing — a few settings for how I operate.\n")
 
         # Usage limit
@@ -802,14 +802,14 @@ class SetupWizard:
     def _ask_precleared_key(self):
         """Offer a free Precleared key. Enter keeps the current one, or skips.
 
-        Without a key, Sellbird can get a free one for the user's email address
+        Without a key, Scaleup can get a free one for the user's email address
         right here, so nobody has to leave setup for a browser.
         """
         saved_key = _read_env_file().get("PRECLEARED_API_KEY", "").strip("'\" ")
         has_key = bool(saved_key or os.getenv("PRECLEARED_API_KEY", "").strip())
         if not has_key:
             _print_sellbird("Without a key Precleared allows 10 checks a day. A free key")
-            _print_sellbird("gives Sellbird 100 a day for its first 14 days, then 25 a day.")
+            _print_sellbird("gives Scaleup 100 a day for its first 14 days, then 25 a day.")
             key = self._get_free_precleared_key()
             if key:
                 self.env_vars["PRECLEARED_API_KEY"] = key
@@ -829,7 +829,7 @@ class SetupWizard:
         else:
             self.env_vars["PRECLEARED_API_KEY"] = ""
             _print_sellbird("No problem: 10 checks a day without one. Run")
-            _print_sellbird("`sellbird precleared-key` whenever you'd like a free key.")
+            _print_sellbird("`scaleup precleared-key` whenever you'd like a free key.")
 
     def _get_free_precleared_key(self) -> str:
         """Offer to get a free key for an email address. Returns the key, or
@@ -950,14 +950,14 @@ class SetupWizard:
     - .env (your credentials)
     - {_config_file().name} (your configuration)
 
-  To start Sellbird:
-    sellbird run          (or: python -m sellbird)
+  To start Scaleup:
+    scaleup run          (or: python -m sellbird)
 
   To re-train on a different product:
-    sellbird train https://newproduct.com
+    scaleup train https://newproduct.com
 
   To re-run this setup:
-    sellbird setup
+    scaleup setup
 
   News, new releases and the roadmap go out first on X:
     https://x.com/sellbirdagent
@@ -971,18 +971,18 @@ class SetupWizard:
     See docs/deliverability.md.
 """)
         _offer_connect()
-        _print_sellbird("I'm ready. Run 'sellbird run' and I'll start closing.")
+        _print_sellbird("I'm ready. Run 'scaleup run' and I'll start closing.")
         _print_sellbird("Make the first move.\n")
 
 
 def _offer_connect() -> None:
-    """Last step: offer to put Sellbird into the agents on this machine."""
+    """Last step: offer to put Scaleup into the agents on this machine."""
     from sellbird import connect
     try:
         connect.offer(out=lambda line: print(f"  {line}" if line else ""))
     except Exception as e:  # never let this end the wizard badly
         print(f"  Connecting your agent didn't work ({type(e).__name__}). "
-              "Run sellbird connect to try again.")
+              "Run scaleup connect to try again.")
 
 
 async def run_setup():

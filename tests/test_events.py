@@ -120,12 +120,12 @@ def test_events_are_delivered_signed_once_and_only_after_the_endpoint_was_added(
     report = run(events.deliver_pending(config, state, client=http))
     assert report == {"delivered": 1, "failed": 0, "skipped": 0}
     call = http.calls[0]
-    assert call["url"] == URL and call["headers"]["Sellbird-Event"] == "lead.created"
+    assert call["url"] == URL and call["headers"]["Scaleup-Event"] == "lead.created"
     assert events.verify_signature(SECRET, call["body"], call["headers"][events.SIGNATURE_HEADER])
     sent = json.loads(call["body"])
     assert sent["type"] == "lead.created" and sent["api_version"] == events.API_VERSION
     assert sent["data"]["person"]["email"] == "avery@example.com"
-    assert sent["id"] == call["headers"]["Sellbird-Delivery"]
+    assert sent["id"] == call["headers"]["Scaleup-Delivery"]
     assert run(events.deliver_pending(config, state, client=http))["delivered"] == 0   # never twice
     assert len(http.calls) == 1
 
@@ -158,7 +158,7 @@ def test_an_endpoint_only_hears_the_events_it_asked_for_and_none_without_a_secre
     run(state.record_booking("p1"))
     report = run(events.deliver_pending(config, state, client=http))
     assert report["delivered"] == 1 and report["skipped"] == 1
-    assert [c["headers"]["Sellbird-Event"] for c in http.calls] == ["meeting.booked"]
+    assert [c["headers"]["Scaleup-Event"] for c in http.calls] == ["meeting.booked"]
     assert all("nosecret" not in c["url"] for c in http.calls)
 
 
@@ -179,7 +179,7 @@ def test_the_events_route_lists_types_endpoints_and_events_without_secrets(clien
         conn.execute("INSERT INTO prospects (id, first_name, email, status) VALUES ('p1', 'Avery', 'avery@example.com', 'contacted')")
     assert client.post("/api/prospects/p1/stage", json={"stage": "proposal"}).status_code == 200
     data = client.get("/api/events").json()
-    assert data["types"] == list(events.EVENT_TYPES) and data["signature_header"] == "Sellbird-Signature"
+    assert data["types"] == list(events.EVENT_TYPES) and data["signature_header"] == "Scaleup-Signature"
     assert [e["type"] for e in data["events"]] == ["stage.changed"]
     assert data["events"][0]["data"]["to"] == "proposal" and data["events"][0]["data"]["by"] == "you"
     assert client.post("/api/events/test").status_code == 409        # no endpoint configured

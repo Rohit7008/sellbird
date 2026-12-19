@@ -1,6 +1,6 @@
 """Where the running dashboard is: data/dashboard.json.
 
-`sellbird dashboard` writes it once it knows its address, and removes it when
+`scaleup dashboard` writes it once it knows its address, and removes it when
 it stops. The MCP server reads it to find the dashboard, then asks
 ``/api/instance`` and talks to that address only if the id there matches the
 file's, so a stale file never sends the agent's token to some other program

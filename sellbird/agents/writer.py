@@ -36,7 +36,7 @@ NO_TIP_STATUS = "no_tip"
 logger = logging.getLogger("sellbird.writer")
 
 # How many times the model may fail to write a usable sequence for a
-# prospect before Sellbird stops trying (status 'write_failed'). A provider
+# prospect before Scaleup stops trying (status 'write_failed'). A provider
 # outage never counts; only a reply that came back unusable does.
 MAX_WRITE_ATTEMPTS = 3
 # The Scout keeps up to 4 decision-makers per company; only this many are
@@ -97,7 +97,7 @@ PERSONAL_SHAPE = f"""- 60 words at most, and aim for 30-50. Every word you cut r
 - One specific finding from the FACTS, what it likely costs them in one plain
   sentence, then YOUR OFFER below as the one question. Don't name the product.
 - Write the actual text (no merge variables: you know their name/company).
-- No sign-off and no name at the end: Sellbird adds the sender's first name.
+- No sign-off and no name at the end: Scaleup adds the sender's first name.
 - Subject: lowercase, 2-5 words."""
 DEFAULT_SEQUENCE_LENGTH = 3
 
@@ -132,27 +132,27 @@ def sequence_shape(length: int = DEFAULT_SEQUENCE_LENGTH) -> str:
                 f"- Email {step}: {when}. Something new again, never a nudge and never a repeat of an\n"
                 "  earlier email: another benefit, a short answer to a likely doubt, or one useful\n"
                 f"  fact. One ask. {FOLLOW_UP_MAX_WORDS} words at most, aim for 20-40.")
-    lines.append("- No sign-off and no name at the end of any email: Sellbird adds the sender's first name.")
+    lines.append("- No sign-off and no name at the end of any email: Scaleup adds the sender's first name.")
     return "\n".join(lines)
 
 
 SEQUENCE_SHAPE = sequence_shape()
 SEQUENCE_STYLE = """- Never be pushy or salesy. Be consultative and value-driven.
 - Subject lines: lowercase, 2-5 words."""
-# Why the Writer stopped: Today and `sellbird status` show it.
+# Why the Writer stopped: Today and `scaleup status` show it.
 EMAIL_RULES_PROBLEM_KEY = "email_rules_problem"
-BUILT_IN_FOOTER = "- No postal address, unsubscribe or opt-out line: Sellbird adds them when it sends."
+BUILT_IN_FOOTER = "- No postal address, unsubscribe or opt-out line: Scaleup adds them when it sends."
 
 
 def operator_rules_block(rules: str) -> str:
     """The operator's email rules as a prompt section ("" when there are none).
 
-    Trusted text from the person running Sellbird, so it isn't fenced. It wins
+    Trusted text from the person running Scaleup, so it isn't fenced. It wins
     over the built-in style and shape rules, never over the FACTS rule."""
     if not rules:
         return ""
     return (
-        "\n\nOPERATOR'S EMAIL RULES, written by the person running Sellbird. For\n"
+        "\n\nOPERATOR'S EMAIL RULES, written by the person running Scaleup. For\n"
         "length, structure, what to say about the product, links, subject lines\n"
         "and sign-off, these replace the STRICT EMAIL RULES and skills above\n"
         "wherever the two disagree. They never override the FACTS rule: what you\n"
@@ -182,9 +182,9 @@ def offer_block(config) -> str:
 
 
 def footer_rule(config, rules: str) -> str:
-    """What the prompt says about the lines Sellbird adds when it sends.
+    """What the prompt says about the lines Scaleup adds when it sends.
 
-    With operator rules it names only what Sellbird really adds: an opt-out
+    With operator rules it names only what Scaleup really adds: an opt-out
     sentence the operator writes into the body must not sit on top of the
     configured opt_out_line, and must not be dropped when there is none."""
     if not rules:
@@ -192,15 +192,15 @@ def footer_rule(config, rules: str) -> str:
     compliance = compliance_of(config)
     lines = []
     if compliance.postal_address.strip():
-        lines.append("- No postal address: Sellbird adds it under the email when it sends.")
+        lines.append("- No postal address: Scaleup adds it under the email when it sends.")
     opt_out = compliance.opt_out_line.strip()
     if opt_out:
         lines.append(
-            f'- Sellbird adds this opt-out line under the email when it sends: "{opt_out}".\n'
+            f'- Scaleup adds this opt-out line under the email when it sends: "{opt_out}".\n'
             "  Don't write another way to opt out, even if the operator's rules give one.")
     else:
         lines.append(
-            "- Sellbird adds no opt-out line. If the operator's rules give a sentence that\n"
+            "- Scaleup adds no opt-out line. If the operator's rules give a sentence that\n"
             "  lets the reader say no, write it into the body as they say.")
     return "\n".join(lines)
 
@@ -245,7 +245,7 @@ class Writer:
 
         # Load foundational skills for this agent
         self.skills = self.brain.load_skills_for_agent("writer")
-        # The offer can change in the dashboard while Sellbird runs: use the
+        # The offer can change in the dashboard while Scaleup runs: use the
         # one saved now, not the one read at startup. A hosted workspace's
         # config comes from its own store, never a file, so it's left alone.
         from sellbird.workspace_home import current_home
@@ -578,7 +578,7 @@ class Writer:
             f"- {str(n.get('created_at') or '')[:10]} on {n['about']}: "
             f"{' '.join(str(n['comment']).split())[:500]}" for n in notes)
         return (
-            "\n\nOWNER FEEDBACK: notes the person running Sellbird left on earlier\n"
+            "\n\nOWNER FEEDBACK: notes the person running Scaleup left on earlier\n"
             "campaigns and contacts, newest first (a newer note wins). Apply them to\n"
             "this writing. They never override the STRICT EMAIL RULES or the FACTS rule:\n"
             + lines
@@ -826,7 +826,7 @@ Return ONLY a JSON array of {length} item{"" if length == 1 else "s"} (no markdo
 
     async def _keep_to_rules(self, draft: dict, *, step: int, names=(),
                              last: bool | None = None) -> dict | None:
-        """``draft`` tidied, signed and within Sellbird's writing rules
+        """``draft`` tidied, signed and within Scaleup's writing rules
         (sellbird.email_style), after at most one rewrite; None when even
         the rewrite breaks them.
 
@@ -864,13 +864,13 @@ Return ONLY a JSON array of {length} item{"" if length == 1 else "s"} (no markdo
         """One model call that fixes exactly what ``style_problems`` found."""
         body = draft["body"]
         if shape:
-            # The sign-off is Sellbird's; the model never sees or writes it.
+            # The sign-off is Scaleup's; the model never sees or writes it.
             first = (self.config.persona.name or "").strip().split(" ")[0]
             if first and body.endswith("\n\n" + first):
                 body = body[: -len(first) - 2].rstrip()
         payload = {"subject": draft["subject"], "body": body}
         problems = "\n".join(f"- It {p}." for p in found)
-        prompt = f"""This cold email (email {step} of a sequence) breaks Sellbird's writing rules:
+        prompt = f"""This cold email (email {step} of a sequence) breaks Scaleup's writing rules:
 {problems}
 
 Rewrite it so it breaks none of them. Keep its facts, its one question and every

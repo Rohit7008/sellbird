@@ -1,4 +1,4 @@
-"""`sellbird mcp install|uninstall`: shown first, backed up, never clobbering.
+"""`scaleup mcp install|uninstall`: shown first, backed up, never clobbering.
 
 Every test points the home folder, CODEX_HOME and `which` into tmp_path and
 uses a fake runner, so nothing here can touch the real ~/.claude.json,
@@ -120,7 +120,7 @@ def test_missing_claude_is_refused(tmp_path):
 
 def test_foreign_claude_entry_is_refused(tmp_path):
     path = tmp_path / ".claude.json"
-    foreign = {"command": "npx", "args": ["some-other-Sellbird"]}
+    foreign = {"command": "npx", "args": ["some-other-Scaleup"]}
     path.write_text(json.dumps({"mcpServers": {"sellbird": foreign}}), encoding="utf-8")
     before = path.read_bytes()
     for which in (no_cli, lambda name: "/usr/local/bin/claude"):
@@ -438,7 +438,7 @@ def test_foreign_codex_entry_is_refused(tmp_path):
     change = mi.plan_codex(env=codex_env(tmp_path), home=tmp_path)
     assert change.action == "refuse"
     assert change.reason == (
-        "~/.codex/config.toml already has a Sellbird server that this command didn't "
+        "~/.codex/config.toml already has a Scaleup server that this command didn't "
         "add. Edit it yourself, or remove it and run this again.")
     mi.apply_change(change, now=NOW)
     assert mi.plan_uninstall_codex(env=codex_env(tmp_path), home=tmp_path).action == "refuse"
@@ -568,7 +568,7 @@ def test_no_client_install_never_touches_codex(tmp_path):
     assert code == 0
     assert codex.read_bytes() == CODEX_ORIGINAL.encode("utf-8")
     assert runner.calls == []
-    assert "Codex found. To add Sellbird to it too, run: sellbird mcp install codex" in text
+    assert "Codex found. To add Scaleup to it too, run: scaleup mcp install codex" in text
     code, text = run(tmp_path, "uninstall", "--yes", runner=runner,
                      which=lambda name: "/bin/codex" if name == "codex" else None)
     assert code == 0
@@ -649,7 +649,7 @@ def test_print_config_writes_nothing(tmp_path, capsys):
     assert text == config
     assert '"mcpServers"' in config and mi.CODEX_MARKER in config
     assert config.splitlines()[-1] == (
-        f"Any other MCP client: command {sys.executable}, args -P -m sellbird mcp, "
+        f"Any other MCP client: command {sys.executable}, args -P -m scaleup mcp, "
         f"env SELLBIRD_HOME={mi.server_entry()['env']['SELLBIRD_HOME']}")
     first_json = config.split("\n\n")[0]
     assert json.loads(first_json) == {"mcpServers": {"sellbird": mi.server_entry()}}

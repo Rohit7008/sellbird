@@ -49,7 +49,7 @@ def test_the_main_mailbox_is_the_persona():
 
 
 def test_missing_token_text_names_the_right_fix():
-    assert missing_token_text(None, "Run 'sellbird gmail auth'.") == "Run 'sellbird gmail auth'."
+    assert missing_token_text(None, "Run 'scaleup gmail auth'.") == "Run 'scaleup gmail auth'."
     assert missing_token_text(_Tokens(), "x") == INBOX_NOT_CONNECTED
     why = _Tokens()
     why.missing_reason = lambda: "the vault is locked"

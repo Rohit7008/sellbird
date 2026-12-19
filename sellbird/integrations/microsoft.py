@@ -5,18 +5,18 @@ the SMTP+IMAP provider can't read an M365 inbox. This one uses OAuth:
 
 Setup (one-time):
 1. https://entra.microsoft.com → App registrations → New registration.
-   Name "Sellbird", "Accounts in this organizational directory only".
+   Name "Scaleup", "Accounts in this organizational directory only".
    Redirect URI: platform "Public client/native (mobile & desktop)",
    value http://localhost:8766
 2. Copy the Application (client) ID and Directory (tenant) ID into .env as
-   M365_CLIENT_ID / M365_TENANT_ID. No client secret: Sellbird is a public
+   M365_CLIENT_ID / M365_TENANT_ID. No client secret: Scaleup is a public
    client and signs in with PKCE.
-3. Run ``sellbird microsoft auth`` — opens a browser, you sign in and accept
+3. Run ``scaleup microsoft auth`` — opens a browser, you sign in and accept
    Mail.ReadWrite + Mail.Send, and the refresh token is stored in
    data/m365_token.json (mode 600). Revoke it any time at
    https://myaccount.microsoft.com → Apps.
 
-Sellbird never marks your mail read or moves it: it reads the last 7 days of
+Scaleup never marks your mail read or moves it: it reads the last 7 days of
 the inbox and remembers what it has handled. Mail is sent as the signed-in
 mailbox, under its own display name.
 """
@@ -161,7 +161,7 @@ class MicrosoftProvider(MailProvider):
         stored = self._load()
         if not stored:
             raise GraphError(missing_token_text(
-                self._tokens, "not authorized. Run 'sellbird microsoft auth'."))
+                self._tokens, "not authorized. Run 'scaleup microsoft auth'."))
         try:
             async with self._client() as client:
                 resp = await client.post(_token_url(self.tenant), data={
@@ -176,7 +176,7 @@ class MicrosoftProvider(MailProvider):
             raise GraphError(
                 f"token refresh rejected ({resp.status_code}): {resp.text[:200]}. "
                 + ("Connect this inbox again." if self._tokens
-                   else "Re-run 'sellbird microsoft auth'.")
+                   else "Re-run 'scaleup microsoft auth'.")
             )
         data = resp.json()
         if data.get("refresh_token"):
@@ -259,7 +259,7 @@ class MicrosoftProvider(MailProvider):
             if self._main_mailbox:
                 raise GraphError(
                     f"signed in as {me}, but persona.email is {expected}. Run "
-                    f"'sellbird microsoft auth' again and sign in as {expected}."
+                    f"'scaleup microsoft auth' again and sign in as {expected}."
                 )
             raise GraphError(
                 f"signed in as {me}, but this inbox is {expected}. "
@@ -442,7 +442,7 @@ class MicrosoftProvider(MailProvider):
             return False, "M365_CLIENT_ID missing from .env"
         if not self._load():
             return False, missing_token_text(
-                self._tokens, "Not authorized yet — run 'sellbird microsoft auth'")
+                self._tokens, "Not authorized yet — run 'scaleup microsoft auth'")
         try:
             me = await self._check_identity()
             await self._request(
@@ -565,7 +565,7 @@ def run_auth_flow(client_id: str, tenant: str = "", *,
             self.send_header("Content-Type", "text/html")
             self.end_headers()
             self.wfile.write(
-                b"<h2>Sellbird is connected to Microsoft 365.</h2>You can close this tab.")
+                b"<h2>Scaleup is connected to Microsoft 365.</h2>You can close this tab.")
             done.set()
 
         def log_message(self, *args):

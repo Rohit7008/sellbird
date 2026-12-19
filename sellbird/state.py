@@ -1,4 +1,4 @@
-"""SQLite state manager. All of Sellbird's memory lives here.
+"""SQLite state manager. All of Scaleup's memory lives here.
 
 Concurrency: the DB runs in WAL mode (set persistently at init) so the
 dashboard can read while the agent writes. Every connection gets a busy
@@ -42,14 +42,14 @@ WRITABLE_EMAIL_STATUSES = ("verified", "risky")
 MANUAL_SEND_KEY = "manual_send:"
 # Outbox cancel reason for mail the user sent by hand instead; undo restores it.
 HAND_SENT_REASON = "sent_by_hand"
-# Set when you undo someone's opt-out: Sellbird's first reply to them after
+# Set when you undo someone's opt-out: Scaleup's first reply to them after
 # that waits for your approval, even on autopilot. Cleared once it has.
 REVIEW_NEXT_REPLY_KEY = "review_next_reply:"
 # Outbox error prefix for an email autopilot held for a human (gate.
 # autopilot_review): approve-all skips these, they're approved one by one.
 HELD_FOR_REVIEW = "held for your review: "
 # Set while the heartbeat holds sending because replies couldn't all be read
-# (JSON: since, last_seen, reason), so Today and `sellbird status` can say so.
+# (JSON: since, last_seen, reason), so Today and `scaleup status` can say so.
 SENDS_HELD_KEY = "sends_held"
 # Outbox error on a sequence email cancelled because someone else at the
 # company replied: one answer from a company stops the cold email to all of it.
@@ -117,11 +117,11 @@ UNKNOWN_HOLD_PREFIX = "Precleared couldn't settle this address; trying again aft
 # Both notes mean "moved back by the check", and are cleared the same way.
 MOVED_BACK_PREFIXES = (RECHECK_PREFIX, UNKNOWN_HOLD_PREFIX)
 # Outbox errors starting with this: the send was cut off and the email may
-# have reached them. Never retried, and counted as Sellbird's mail, so the
+# have reached them. Never retried, and counted as Scaleup's mail, so the
 # dashboard never offers a second one by hand.
 MAYBE_SENT_PREFIX = "may have gone out: "
 STALE_SENDING_ERROR = (
-    MAYBE_SENT_PREFIX + "Sellbird stopped in the middle of sending it; check "
+    MAYBE_SENT_PREFIX + "Scaleup stopped in the middle of sending it; check "
     "your Sent folder before emailing them again"
 )
 # A claimed email still not finished after this long was cut off mid-send (a
@@ -395,7 +395,7 @@ MIGRATIONS: list[str] = [
     -- The governed vocabulary. A collector may only emit a code that exists
     -- here (enforced by the observations FK), so a typo fails loudly instead
     -- of quietly inventing a junk signal. `status` is the user-confirmation
-    -- gate: Sellbird PROPOSES signals, the user confirms which ones to
+    -- gate: Scaleup PROPOSES signals, the user confirms which ones to
     -- prospect against, and only confirmed signals get collected.
     CREATE TABLE IF NOT EXISTS signal_codes (
         code TEXT PRIMARY KEY,
@@ -525,7 +525,7 @@ MIGRATIONS: list[str] = [
     """,
     # ── v14: each recipient's time zone, for the send window ──
     """
-    -- An IANA name such as 'Europe/Oslo', worked out once from what Sellbird
+    -- An IANA name such as 'Europe/Oslo', worked out once from what Scaleup
     -- knows about the recipient. Empty until then.
     ALTER TABLE prospects ADD COLUMN timezone TEXT DEFAULT '';
     """,
@@ -534,7 +534,7 @@ MIGRATIONS: list[str] = [
     # opt-outs, bounces, complaints, and what the user (or their agent)
     # adds. A suppressed domain covers its subdomains. Only the user removes
     # one. compliance.do_not_contact in sellbird.yaml is the hand-kept list;
-    # this is the one Sellbird keeps itself.
+    # this is the one Scaleup keeps itself.
     """
     CREATE TABLE IF NOT EXISTS suppressions (id TEXT PRIMARY KEY, kind TEXT NOT NULL,
       value TEXT NOT NULL, reason TEXT DEFAULT 'manual', source TEXT DEFAULT '',
@@ -651,7 +651,7 @@ MIGRATIONS: list[str] = [
     # mention_watches is what to look for: your name, a competitor, or a
     # question buyers ask. One your agent proposes stays off until you turn
     # it on. mentions is what a check found, one row per address, with the
-    # reply drafted for it (Sellbird never posts) and what you did about it.
+    # reply drafted for it (Scaleup never posts) and what you did about it.
     """
     CREATE TABLE IF NOT EXISTS mention_watches (id TEXT PRIMARY KEY, term TEXT NOT NULL,
       kind TEXT DEFAULT 'brand', active INTEGER DEFAULT 1, added_by TEXT DEFAULT 'you',
@@ -669,7 +669,7 @@ MIGRATIONS: list[str] = [
     # ── v23: social playbooks and post drafts ──
     # A playbook is a markdown file; social_playbooks only remembers which
     # ones you switched on. social_posts holds every drafted post. One waits
-    # as pending_review until you approve it; Sellbird posts nothing itself.
+    # as pending_review until you approve it; Scaleup posts nothing itself.
     """
     CREATE TABLE IF NOT EXISTS social_playbooks (key TEXT PRIMARY KEY, active INTEGER DEFAULT 0,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
@@ -1025,7 +1025,7 @@ class StateManager:
             await db.commit()
 
     async def update_prospect_status(self, prospect_id: str, status: str):
-        # An opt-out is permanent: nothing Sellbird does later (a reply, a
+        # An opt-out is permanent: nothing Scaleup does later (a reply, a
         # send, a retry) may move someone off it and back into outreach.
         async with self._connect() as db:
             await db.execute(
@@ -1192,7 +1192,7 @@ class StateManager:
                 return (await cursor.fetchone())[0]
 
     async def count_leads_needing_you(self) -> int:
-        """Leads nobody has answered or set aside: no draft, or one Sellbird could not read."""
+        """Leads nobody has answered or set aside: no draft, or one Scaleup could not read."""
         async with self._connect() as db:
             async with db.execute(
                     "SELECT COUNT(*) FROM leads WHERE status IN ('new', 'unreadable') "
@@ -1524,7 +1524,7 @@ class StateManager:
         """Move one person to ``stage``. Returns the change, or None when
         nothing changed.
 
-        Sellbird's own moves (``manual`` False) only go forward and never
+        Scaleup's own moves (``manual`` False) only go forward and never
         leave "won" or "lost"; a person, or their agent, may set any stage."""
         stage = deals.clean_stage(stage)
         if not stage:
@@ -1745,9 +1745,9 @@ class StateManager:
     async def undo_opt_out(self, prospect_id: str, details: dict | None = None) -> bool:
         """A human's undo of an opt-out: the one way off 'opted_out'.
 
-        They go to 'replied', not back into the sequence: Sellbird sends
+        They go to 'replied', not back into the sequence: Scaleup sends
         nothing new on its own (the sender never stages 'replied'), and what
-        the opt-out cancelled stays cancelled. Sellbird's first reply to them
+        the opt-out cancelled stays cancelled. Scaleup's first reply to them
         after this waits for approval even on autopilot (REVIEW_NEXT_REPLY_KEY).
         The status, that flag, lifting their opt-out suppression and the
         opt_out_undone log entry are one write (a bounce or a suppression the
@@ -1990,7 +1990,7 @@ class StateManager:
                 return [dict(r) for r in await cursor.fetchall()]
 
     async def get_texts_for_prospect(self, prospect_id: str, limit: int = 50) -> list[str]:
-        """Everything Sellbird wrote for this person, which a reply may quote
+        """Everything Scaleup wrote for this person, which a reply may quote
         back: their Outbox emails (a sent one with its footer, whatever it
         said then) and the templates of campaigns they're in (Instantly and
         hand sends never pass through the Outbox; merge tags unfilled)."""
@@ -2124,7 +2124,7 @@ class StateManager:
     async def fail_stale_sending_outbox(
         self, older_than: timedelta = STALE_SENDING_AFTER
     ) -> int:
-        """Items claimed long ago and never finished (Sellbird stopped mid-send).
+        """Items claimed long ago and never finished (Scaleup stopped mid-send).
 
         Whether they went out is unknown, so they are never retried: they
         become failed with a note to check the Sent folder.
@@ -2235,7 +2235,7 @@ class StateManager:
     async def note_sends_held(self, reason: str):
         """The heartbeat held sending this cycle. Keeps when it started."""
         now = _utcnow().isoformat()
-        # A hold that went stale (Sellbird stopped) doesn't date a new one.
+        # A hold that went stale (Scaleup stopped) doesn't date a new one.
         since = ((await self.current_sends_held()) or {}).get("since") or now
         await self.set_setting(SENDS_HELD_KEY, json.dumps(
             {"since": since, "last_seen": now, "reason": str(reason)[:500]}))
@@ -2245,7 +2245,7 @@ class StateManager:
             await self.delete_setting(SENDS_HELD_KEY)
 
     async def current_sends_held(self, max_age_hours: float = 12) -> dict | None:
-        """The hold, unless Sellbird hasn't seen it for ``max_age_hours`` (it
+        """The hold, unless Scaleup hasn't seen it for ``max_age_hours`` (it
         stopped, or the hold lifted without a cycle saying so)."""
         try:
             hold = json.loads(await self.get_setting(SENDS_HELD_KEY) or "null")
@@ -2259,7 +2259,7 @@ class StateManager:
     async def requeue_autopilot_approved(self) -> int:
         """Autopilot was turned off: everything it approved that hasn't gone
         out waits for you instead, and so does what was approved before
-        Sellbird recorded who approved ('earlier'; it can't tell). Yours stays
+        Scaleup recorded who approved ('earlier'; it can't tell). Yours stays
         approved. Returns how many."""
         async with self._connect() as db:
             cursor = await db.execute(
@@ -2295,7 +2295,7 @@ class StateManager:
 
     async def stop_company(self, prospect_id: str) -> int:
         """Someone replied: mark their company as answered and cancel the
-        sequence emails queued for everyone else there. Replies Sellbird owes
+        sequence emails queued for everyone else there. Replies Scaleup owes
         a colleague who wrote in themselves are not touched."""
         async with self._connect() as db:
             db.row_factory = aiosqlite.Row
@@ -2544,7 +2544,7 @@ class StateManager:
 
     async def set_signal_status(self, code: str, status: str) -> bool:
         """Confirm / reject a proposed signal. Only confirmed signals are
-        collected — Sellbird proposes, the user decides."""
+        collected — Scaleup proposes, the user decides."""
         if status not in ("proposed", "confirmed", "rejected"):
             raise ValueError(f"invalid signal status: {status}")
         async with self._connect() as db:
@@ -2943,7 +2943,7 @@ class StateManager:
     ) -> list[dict]:
         """Companies with a domain, zero prospects, and no recent check.
 
-        `sellbird discover` (and other company-only sources) can add companies
+        `scaleup discover` (and other company-only sources) can add companies
         without ever finding a named contact at them. This is what lets a
         prospecting pass go back and fill that in, instead of only ever
         looking at companies it stumbles into fresh in the same cycle.
@@ -3038,7 +3038,7 @@ class StateManager:
     FOOTER_HISTORY_KEY = "compliance_footer_history"
 
     async def remember_footer_lines(self, lines) -> None:
-        """Keep every footer line Sellbird has sent under a cold email, so a
+        """Keep every footer line Scaleup has sent under a cold email, so a
         reply quoting an old one (since reworded) is still known as ours."""
         lines = [l.strip() for l in lines if l and l.strip()]
         if not lines:

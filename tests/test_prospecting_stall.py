@@ -1,4 +1,4 @@
-"""Prospects the Writer can't use must not stop Sellbird from prospecting.
+"""Prospects the Writer can't use must not stop Scaleup from prospecting.
 
 The Writer only drafts for verified or risky addresses; a guessed, invalid or
 missing email leaves the prospect 'new'. The heartbeat used to count every
@@ -66,7 +66,7 @@ async def age_all(state, days):
 @pytest.mark.asyncio
 async def test_a_day_of_unusable_prospects_pauses_spending_and_says_why(state):
     # With no usable email at all (say, no verifier key), prospecting every
-    # cycle would burn search and verifier credits on people Sellbird can
+    # cycle would burn search and verifier credits on people Scaleup can
     # never email. A day's worth pauses it, and status explains why.
     from sellbird.main import PROSPECT_BACKLOG, unusable_backlog_notice
     for n in range(PROSPECT_BACKLOG):
@@ -165,7 +165,7 @@ async def test_the_summary_reports_the_kill_switch(state):
 
 @pytest.mark.asyncio
 async def test_an_open_conversation_does_not_starve_prospecting():
-    # One auto-reply left a conversation open, and Sellbird read the mailbox
+    # One auto-reply left a conversation open, and Scaleup read the mailbox
     # every cycle for days without ever prospecting again. The handler rides
     # along each cycle instead, so the pipeline keeps moving.
     summary = {"prospects": {"new": 0}, "draft_campaigns": 0, "open_conversations": 1}
@@ -228,7 +228,7 @@ async def _all_conversations(state):
 
 @pytest.mark.asyncio
 async def test_a_real_reply_after_an_auto_reply_stays_in_the_thread_with_you(tmp_path, monkeypatch):
-    # You may already have answered by hand, so Sellbird doesn't draft over you.
+    # You may already have answered by hand, so Scaleup doesn't draft over you.
     state, handler, pid = await _handler(tmp_path, monkeypatch, ["ooo", "interested"])
     await handler._process_reply("jane@acme.example", "I'm away until Monday.", "u1")
     await handler._process_reply("jane@acme.example", "Back now. Tell me more.", "u2")

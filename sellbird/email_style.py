@@ -1,4 +1,4 @@
-"""Hard style rules for every email Sellbird writes.
+"""Hard style rules for every email Scaleup writes.
 
 The writer prompt asks for these, and a model still slips. These checks are
 code, so a slip never reaches a prospect: the Writer sends a failing draft
@@ -8,11 +8,11 @@ edit that breaks them.
 
 Two kinds of rule:
 
-- **Always** (every email Sellbird writes, cold or reply): no em or en
+- **Always** (every email Scaleup writes, cold or reply): no em or en
   dashes or a spaced hyphen used as one, no exclamation marks, no
   formatting, none of the phrases that mark an email as AI-written or
   salesy.
-- **Cold email shape** (Sellbird's built-in shape only; operator email
+- **Cold email shape** (Scaleup's built-in shape only; operator email
   rules replace it): a word cap per step, one question at most, and an
   opening that isn't about the sender.
 
@@ -137,7 +137,7 @@ def _first_line(body: str) -> str:
 
 def style_problems(subject: str, body: str, *, kind: str = "cold", step: int = 1,
                    names=(), shape: bool = True, last: bool | None = None) -> list[str]:
-    """Why this email breaks Sellbird's writing rules, or [] when it doesn't.
+    """Why this email breaks Scaleup's writing rules, or [] when it doesn't.
 
     kind: "cold" for a sequence email, "reply" for an answer to someone.
     step: the sequence step, for the word cap.

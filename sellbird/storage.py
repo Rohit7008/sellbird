@@ -1,4 +1,4 @@
-"""Where Sellbird's database is, and how to open it.
+"""Where Scaleup's database is, and how to open it.
 
 A database is named by a locator: a SQLite file path (the default, and all a
 self-hosted install ever uses), ``:memory:``, or ``<prefix>:<name>`` for a

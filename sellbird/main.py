@@ -1,4 +1,4 @@
-"""Sellbird's main heartbeat loop."""
+"""Scaleup's main heartbeat loop."""
 
 import asyncio
 import logging
@@ -35,7 +35,7 @@ def quiet_http_client_logs():
 
     httpx logs every request at INFO ("HTTP Request: GET https://...") with
     the full query string. Reoon and ZeroBounce only accept their API key as
-    a query parameter, so at INFO `sellbird run` would print those keys in
+    a query parameter, so at INFO `scaleup run` would print those keys in
     clear text on every verification. Nothing in those lines is useful to a
     user, so both client loggers sit at WARNING.
     """
@@ -53,13 +53,13 @@ ERROR_BACKOFF_CAP = 900
 # gather() only isolates a task that raises — a task that hangs (a socket or
 # lock that never resolves) blocks gather() forever, taking the whole
 # heartbeat loop down silently with it. This is the only thing standing
-# between one stuck agent and Sellbird freezing for hours with no agent
+# between one stuck agent and Scaleup freezing for hours with no agent
 # knowing it's dead — found in production after exactly that happened.
 CYCLE_TIMEOUT_SECONDS = 600
 
 # Cap on a single quiet-hours sleep chunk. See the quiet-hours block in
 # heartbeat() for why this exists — a system sleep/wake cycle during one
-# multi-hour asyncio.wait_for left Sellbird silently stalled well past when
+# multi-hour asyncio.wait_for left Scaleup silently stalled well past when
 # quiet hours actually ended.
 QUIET_HOURS_POLL_SECONDS = 300
 
@@ -83,7 +83,7 @@ def in_quiet_hours(config: SellbirdConfig) -> bool:
 
 
 def sends_through_quiet_hours(config: SellbirdConfig) -> bool:
-    """True when quiet hours pause Sellbird's own work but not cold email
+    """True when quiet hours pause Scaleup's own work but not cold email
     that is due in its recipient's window.
 
     With a send window in each recipient's time zone, the operator's night
@@ -122,7 +122,7 @@ def seconds_until_quiet_hours_end(config: SellbirdConfig) -> int:
 # this many unusable prospects (a guessed, invalid or missing email) were
 # found in the last 24 hours. Without a working verifier every address is a
 # guess, and prospecting every cycle would spend search and verifier credits
-# on people Sellbird can never email. Nothing re-checks a guess, so the window
+# on people Scaleup can never email. Nothing re-checks a guess, so the window
 # is a day, never all time: an all-time count would stop Scout for good.
 PROSPECT_BACKLOG = 20
 
@@ -137,17 +137,17 @@ def _new_counts(summary: dict) -> tuple[int, int]:
 
 
 def unusable_backlog_notice(summary: dict) -> str:
-    """Why Sellbird paused prospecting for the day, or ""."""
+    """Why Scaleup paused prospecting for the day, or ""."""
     _, writable = _new_counts(summary)
     recent = summary.get("recent_unusable_prospects", 0) or 0
     if writable or recent < PROSPECT_BACKLOG:
         return ""
     return (
-        f"Sellbird found {recent} prospects in the last day, but none has a verified "
+        f"Scaleup found {recent} prospects in the last day, but none has a verified "
         "or catch-all email, so it paused prospecting for about a day to save search "
         "and verifier credits. Add an email verifier key (REOON_API_KEY, "
         "ZEROBOUNCE_API_KEY or HUNTER_API_KEY in .env) or check it still has credits. "
-        "`sellbird export --all` exports the list as it is."
+        "`scaleup export --all` exports the list as it is."
     )
 
 
@@ -157,7 +157,7 @@ async def decide_next_action(
     config: SellbirdConfig,
     summary: dict | None = None,
 ) -> str:
-    """Decide what Sellbird should do next based on current state.
+    """Decide what Scaleup should do next based on current state.
 
     Uses deterministic priority rules (send_campaign > write_campaign >
     prospect > idle) instead of burning a Claude call on a decision that is
@@ -185,7 +185,7 @@ async def decide_next_action(
     email = getattr(getattr(config, "channels", None), "email", None)
     native_paused = (summary.get("sending_paused")
                      and getattr(email, "provider", "") != "instantly")
-    # A native send phase held by unread replies (an inbox Sellbird can't
+    # A native send phase held by unread replies (an inbox Scaleup can't
     # read) deploys nothing either; choosing it every cycle starved the
     # Scout and Writer until the inbox was fixed.
     read_held = summary.get("sends_held") and getattr(email, "provider", "") != "instantly"
@@ -265,7 +265,7 @@ def send_hold_reason(unread: list, paused: str, read_problem: str) -> str | None
 
 
 async def record_send_phase(state, held_reason: str):
-    """Note why sending was held this cycle (Today and `sellbird status` show
+    """Note why sending was held this cycle (Today and `scaleup status` show
     it), or clear the note when sending ran. Never stops the loop."""
     try:
         if held_reason:
@@ -277,12 +277,12 @@ async def record_send_phase(state, held_reason: str):
 
 
 async def heartbeat(stop_event: asyncio.Event | None = None):
-    """Sellbird's main loop. Wakes up, decides, acts, sleeps. Repeat."""
+    """Scaleup's main loop. Wakes up, decides, acts, sleeps. Repeat."""
     if stop_event is None:
         stop_event = asyncio.Event()
 
     logger.info("=" * 60)
-    logger.info("Sellbird is online.")
+    logger.info("Scaleup is online.")
     logger.info("=" * 60)
 
     try:
@@ -329,7 +329,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
     while not stop_event.is_set():
         try:
             # 0. Approval or autopilot, as the config file says now: the
-            # dashboard can switch it while Sellbird runs.
+            # dashboard can switch it while Scaleup runs.
             await sync_sending_mode(config, state)
 
             # 1. Check quiet hours. With send windows in recipients' own time
@@ -376,7 +376,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
             problem = await brain.preflight()
             if problem:
                 logger.error(
-                    f"Sellbird is paused: {problem} Nothing was sent or changed. "
+                    f"Scaleup is paused: {problem} Nothing was sent or changed. "
                     f"Re-checking in {config.usage.heartbeat_interval_minutes} minutes."
                 )
                 if await _interruptible_sleep(interval, stop_event):
@@ -384,7 +384,7 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
                 continue
 
             # 3. Check usage budget (real subscription quota when readable,
-            # else Sellbird's own call counter)
+            # else Scaleup's own call counter)
             if not await brain.is_within_budget(
                 max_calls, max_percent=config.usage.max_daily_claude_percent
             ):
@@ -535,11 +535,11 @@ async def heartbeat(stop_event: asyncio.Event | None = None):
             if await _interruptible_sleep(backoff, stop_event):
                 break
 
-    logger.info("Sellbird shutting down. Deals don't close themselves, but I need a break.")
+    logger.info("Scaleup shutting down. Deals don't close themselves, but I need a break.")
 
 
 def _needs_setup() -> bool:
-    """Check if Sellbird needs first-time setup."""
+    """Check if Scaleup needs first-time setup."""
     from sellbird.paths import PROJECT_ROOT
     from sellbird.config import _find_config_file, ConfigFileNotFoundError
 
@@ -599,9 +599,9 @@ def main():
     if _needs_setup():
         if not sys.stdin.isatty():
             # Started by the dashboard or a service: nobody can answer the wizard.
-            print("Sellbird isn't set up yet. Run `sellbird setup` in a terminal first.")
+            print("Scaleup isn't set up yet. Run `scaleup setup` in a terminal first.")
             sys.exit(1)
-        print("\n  First time running Sellbird? Let's get you set up.\n")
+        print("\n  First time running Scaleup? Let's get you set up.\n")
         from sellbird.setup import run_setup
         asyncio.run(run_setup())
         return
@@ -611,7 +611,7 @@ def main():
     lock = hold_loop_lock(LOCK_FILE)
     if lock is None:
         running = read_pid()
-        print(f"Sellbird is already running{f' (pid {running})' if running else ''}. "
+        print(f"Scaleup is already running{f' (pid {running})' if running else ''}. "
               "Stop it first, from the dashboard or with Ctrl+C in its terminal.")
         sys.exit(1)
     write_pid_file()

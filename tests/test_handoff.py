@@ -1,4 +1,4 @@
-"""Said yes to your offer: Sellbird hands the person to another system's MCP
+"""Said yes to your offer: Scaleup hands the person to another system's MCP
 tool once, and the reply it drafts carries what that system answered."""
 
 import sys

@@ -11,7 +11,7 @@ and it answers no unless all of these hold:
    to texts is not a yes to calls. No stored yes means no first text, ever.
 4. It is not quiet hours where the person is (21:00 to 08:00 by default).
 
-Nothing in Sellbird can skip it: ``sellbird.texting`` sends only what
+Nothing in Scaleup can skip it: ``sellbird.texting`` sends only what
 ``check`` allowed, at the moment of sending, and there is no flag that turns
 the gate off. A text that fails the check is held with the reason, not sent.
 
@@ -124,7 +124,7 @@ async def check(state, config, *, channel: str, phone: str, prospect_id: str = "
     arrived a second ago counts."""
     from sellbird.config import operator_timezone
     if channel not in CHANNELS:
-        return Decision(False, "bad_channel", f"{channel!r} is not a channel Sellbird knows")
+        return Decision(False, "bad_channel", f"{channel!r} is not a channel Scaleup knows")
     country = getattr(getattr(config, "texting", None), "default_country_code", "1")
     number = normalise_phone(phone, country)
     if not number:
@@ -147,7 +147,7 @@ async def check(state, config, *, channel: str, phone: str, prospect_id: str = "
         what = "text" if channel == "sms" else "call"
         if consent is None:
             return Decision(False, NO_CONSENT, f"there is no stored yes to {what}s from this number, "
-                                               f"and Sellbird never sends a first {what} without one")
+                                               f"and Scaleup never sends a first {what} without one")
         return Decision(False, NO_CONSENT, f"they took back their yes to {what}s")
 
     moment = now or datetime.now(timezone.utc)

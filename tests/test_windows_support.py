@@ -39,7 +39,7 @@ def _text_io_without_encoding(tree):
 
 
 def test_every_text_file_is_read_and_written_as_utf8():
-    # Windows defaults to the locale code page (cp1252): sellbird train
+    # Windows defaults to the locale code page (cp1252): scaleup train
     # crashed on "★" and prompts came out garbled.
     offenders = [
         f"{path.relative_to(SELLBIRD.parent)}:{line}"
@@ -146,7 +146,7 @@ def test_not_installed_is_still_none(monkeypatch):
 # ── Console output ──
 
 def test_cli_output_never_crashes_on_a_legacy_code_page():
-    # The dashboard runs `sellbird run` with output going to a log file, which
+    # The dashboard runs `scaleup run` with output going to a log file, which
     # Windows opens in cp1252: "⚠" or "→" in a message would crash print().
     from sellbird.textio import utf8_stdio
     raw = io.BytesIO()
@@ -169,7 +169,7 @@ def test_installing_the_missing_executable_changes_the_fingerprint(tmp_path, mon
 
 
 def test_files_saved_in_the_old_windows_code_page_still_load(tmp_path, caplog):
-    # Before this fix, Sellbird on Windows saved trained skills as cp1252.
+    # Before this fix, Scaleup on Windows saved trained skills as cp1252.
     from sellbird.textio import read_user_text
     old = tmp_path / "product_knowledge.md"
     old.write_bytes("We\u2019re a caf\u00e9 \u2014 fast.".encode("cp1252"))

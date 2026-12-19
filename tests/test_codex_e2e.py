@@ -1,7 +1,7 @@
 """End-to-end: the real heartbeat, agents, Brain and Codex adapter, driven
 through the scripted Codex CLI (tests/fake_codex.py).
 
-Everything outside Sellbird is a fixture: a disposable database and config,
+Everything outside Scaleup is a fixture: a disposable database and config,
 a capturing mail transport (nothing is ever sent over the network), a
 stubbed Scout and profiler (they would reach the internet), and a fake
 ChatGPT login. These tests check what an operator would see across whole
@@ -37,7 +37,7 @@ FAKE = str(Path(__file__).with_name("fake_codex.py"))
 FIXTURES = Path(__file__).with_name("fixtures")
 
 BASE = {
-    "persona": {"name": "Sellbird", "company": "Acme Tools", "role": "BD",
+    "persona": {"name": "Scaleup", "company": "Acme Tools", "role": "BD",
                 "email": "sellbird@acme.example", "linkedin": "", "tone": "direct"},
     "product": {"name": "Widget", "description": "Widgets for teams", "pricing": "$10",
                 "key_benefits": ["fast"], "objection_responses": {}},
@@ -54,7 +54,7 @@ FAKE_CLAUDE = (
 
 
 class Harness:
-    """One disposable Sellbird install wired to fixtures."""
+    """One disposable Scaleup install wired to fixtures."""
 
     def __init__(self, monkeypatch, tmp_path, provider="codex", model="gpt-5.5", db=None):
         self.tmp = tmp_path
@@ -136,7 +136,7 @@ class Harness:
         self.config = SellbirdConfig(**BASE, brain=brain)
 
     async def run_cycles(self, n=1, between=None):
-        """Run one heartbeat (one Sellbird process) for ``n`` cycles.
+        """Run one heartbeat (one Scaleup process) for ``n`` cycles.
         ``between[k]`` runs after cycle k, inside the same process."""
         self.cycles = 0
         self.stop_after = n
@@ -270,7 +270,7 @@ async def test_expired_login_pauses_everything_and_recovers_after_renewal(sellbi
 
     await sellbird.run_cycles(2)
     # Paused before any agent ran: no reply consumed, no email sent, no
-    # runtime started, and the reason is recorded for `sellbird status`.
+    # runtime started, and the reason is recorded for `scaleup status`.
     assert not await sellbird.state.is_reply_processed("in-1")
     assert sellbird.mail.sent == []
     assert sellbird.count("cmd", "app-server") == 0
@@ -285,7 +285,7 @@ async def test_expired_login_pauses_everything_and_recovers_after_renewal(sellbi
     assert await sellbird.state.is_reply_processed("in-1")
     assert [m["to"] for m in sellbird.mail.sent] == ["bob@beta.com"]
     assert (await sellbird.status())["status"] == "ok"
-    assert renewed != before and auth.read_bytes() == renewed  # Sellbird never wrote it
+    assert renewed != before and auth.read_bytes() == renewed  # Scaleup never wrote it
 
 
 @pytest.mark.asyncio
@@ -422,7 +422,7 @@ async def test_no_final_answer_escalates_to_a_human_without_replying(sellbird):
 
 
 def _load_pre_codex_db(path: Path):
-    """A database written by Sellbird 0.2.1 (before the Codex provider)."""
+    """A database written by Scaleup 0.2.1 (before the Codex provider)."""
     con = sqlite3.connect(path)
     con.executescript((FIXTURES / "pre_codex_harvey_0_2_1.sql").read_text())
     con.close()
@@ -686,7 +686,7 @@ async def test_a_reply_cancels_its_due_follow_up_before_the_send_phase(sellbird)
     await sellbird.run_cycles(1)
     assert sellbird.mail.sent == []
     assert len(await sellbird.state.get_outbox(status="cancelled")) == 1
-    assert len(await sellbird.state.get_outbox(status="pending_review")) == 1  # Sellbird's answer
+    assert len(await sellbird.state.get_outbox(status="pending_review")) == 1  # Scaleup's answer
     assert await sellbird.state.is_reply_processed("in-1")
 
 

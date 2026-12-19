@@ -2,7 +2,7 @@
 
 A pipx install puts the package in site-packages and the editable defaults
 (sellbird.yaml, .env.example, prompts/, skills/) in ``<prefix>/share/
-Sellbird`` (pyproject's data-files). The home folder starts empty, so
+Scaleup`` (pyproject's data-files). The home folder starts empty, so
 every command first copies over whatever is missing. It never overwrites:
 those files are the user's to edit, and a re-seed after an upgrade must not
 undo their changes. A checkout is its own source, so there only data/ is

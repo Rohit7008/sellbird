@@ -61,7 +61,7 @@ class FakeProvider(MailProvider):
 
 class Cfg:
     class persona:
-        name = "Sellbird"; email = "sellbird@x.co"; company = "X"; role = "BD"; tone = "direct"
+        name = "Scaleup"; email = "sellbird@x.co"; company = "X"; role = "BD"; tone = "direct"
 
     class product:
         name = "P"; description = "d"; pricing = "$"; key_benefits = ["b"]

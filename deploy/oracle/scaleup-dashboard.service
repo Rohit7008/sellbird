@@ -1,0 +1,11 @@
+[Unit]
+Description=Scaleup dashboard (loopback only)
+After=network-online.target
+[Service]
+User=scaleup
+WorkingDirectory=/opt/scaleup
+ExecStart=/opt/scaleup/.venv/bin/sellbird dashboard
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

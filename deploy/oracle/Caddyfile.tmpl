@@ -1,0 +1,11 @@
+# Public front door. TLS is automatic (Let's Encrypt) for {$SITE}.
+# Every request goes through oauth2-proxy (Google sign-in, one allowed email)
+# before it can reach Scaleup, which itself only listens on 127.0.0.1:5555.
+{$SITE} {
+	encode gzip
+	# Scaleup's own guard only accepts its loopback origin; translate ours, and
+	# only ours, so real cross-origin requests are still refused.
+	@ours header Origin https://{$SITE}
+	request_header @ours Origin http://127.0.0.1:5555
+	reverse_proxy 127.0.0.1:4180
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Scaleup heartbeat (find, write, send, read replies)
+After=network-online.target scaleup-dashboard.service
+[Service]
+User=scaleup
+WorkingDirectory=/opt/scaleup
+ExecStart=/opt/scaleup/.venv/bin/sellbird run
+Restart=always
+RestartSec=30
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=oauth2-proxy (Google sign-in in front of Scaleup)
+After=network-online.target
+[Service]
+User=scaleup
+EnvironmentFile=/etc/scaleup/oauth2-proxy.env
+ExecStart=/usr/local/bin/oauth2-proxy \
+  --http-address=127.0.0.1:4180 \
+  --provider=google \
+  --upstream=http://127.0.0.1:5555/ \
+  --pass-host-header=false \
+  --authenticated-emails-file=/etc/scaleup/allowed-emails \
+  --cookie-secure=true --cookie-samesite=lax \
+  --reverse-proxy=true --skip-provider-button=true
+Restart=always
+[Install]
+WantedBy=multi-user.target

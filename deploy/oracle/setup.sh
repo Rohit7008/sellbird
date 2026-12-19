@@ -20,7 +20,9 @@ ARCH=$(dpkg --print-architecture); V=v7.8.1
 curl -fsSL "https://github.com/oauth2-proxy/oauth2-proxy/releases/download/$V/oauth2-proxy-$V.linux-$ARCH.tar.gz" | tar xz -C /tmp
 install -m 755 /tmp/oauth2-proxy-$V.linux-$ARCH/oauth2-proxy /usr/local/bin/oauth2-proxy
 # Ubuntu images on Oracle ship an iptables REJECT rule; open 80/443.
-iptables -I INPUT 6 -p tcp --dport 80 -j ACCEPT; iptables -I INPUT 6 -p tcp --dport 443 -j ACCEPT
+R=$(iptables -L INPUT --line-numbers | awk '/REJECT/{print $1; exit}'); R=${R:-1}
+# Insert above the REJECT rule, or they never match.
+iptables -I INPUT "$R" -p tcp --dport 80 -j ACCEPT; iptables -I INPUT "$R" -p tcp --dport 443 -j ACCEPT
 netfilter-persistent save || true
 # App
 id scaleup >/dev/null 2>&1 || useradd -r -m -d /opt/scaleup -s /usr/sbin/nologin scaleup

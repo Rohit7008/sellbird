@@ -282,7 +282,8 @@ def is_junk(domain: str, name: str = "") -> bool:
 # the settings table: a given city is looked up once, ever.
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
-GEOCODE_UA = "Sellbird/0.1 (open-source sales agent; github.com/ethanplusai/sellbird)"
+# overpass-api.de answers 406 to the upstream Sellbird name, so this fork sends its own.
+GEOCODE_UA = "Scaleup/0.1 (+https://github.com/Rohit7008/sellbird)"
 
 
 async def geocode_city(state, city: str, radius_km: int = 40,
@@ -1178,8 +1179,7 @@ class OpenStreetMap(DiscoveryProvider):
         # out readily under load. Walk the mirrors, then RAISE: returning []
         # would make a throttled run look exactly like a market with no
         # businesses in it.
-        headers = {"User-Agent": "Sellbird/0.1 (open-source sales agent; "
-                                 "github.com/ethanplusai/sellbird)"}
+        headers = {"User-Agent": GEOCODE_UA}
         r = None
         for i, endpoint in enumerate(self.ENDPOINTS):
             if i:

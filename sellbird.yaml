@@ -193,3 +193,10 @@ compliance:
 #     company: "{company}"
 #     website: "{website}"
 #     email: "{email}"
+
+# Which model Sellbird thinks with: claude (Claude Code on your plan, the
+# default), codex (Codex on a ChatGPT plan) or gemini (a free Google AI Studio
+# key in .env as GEMINI_API_KEY; `sellbird status` lists the models it can use).
+# brain:
+#   provider: gemini
+#   model: gemini-3.8-flash

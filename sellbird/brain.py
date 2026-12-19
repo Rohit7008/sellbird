@@ -40,7 +40,7 @@ _NON_RETRYABLE_PATTERNS = (
 )
 
 
-PROVIDER_LABELS = {"claude": "Claude", "codex": "Codex"}
+PROVIDER_LABELS = {"claude": "Claude", "codex": "Codex", "gemini": "Gemini"}
 
 # Settings key holding the brain's last health transition, for `sellbird
 # status` and the dashboard: {"provider", "status": "ok"|"paused", "reason",
@@ -74,6 +74,13 @@ def active_brain_status(raw: str, provider: str) -> dict:
     status = parse_brain_status(raw)
     return status if status.get("provider") == provider else {}
 
+
+
+class _NoQuota:
+    """A provider without readable quota windows."""
+
+    async def get_utilization(self):
+        return None
 
 class BrainUnavailable(Exception):
     """The provider can't be used until the operator acts. Raised only where
@@ -124,7 +131,15 @@ class Brain:
         self._usage_limited_until = 0.0
         self._usage_pause_recorded = False
         self._status_synced = False
-        if self.provider == "codex":
+        if self.provider == "gemini":
+            import os
+
+            from sellbird.gemini import GeminiTransport
+            if self.transport is None:
+                self.transport = GeminiTransport(self.model, os.getenv("GEMINI_API_KEY", ""))
+            # AI Studio exposes no quota windows: budget by Sellbird's own call count.
+            self.quota = _NoQuota()
+        elif self.provider == "codex":
             from sellbird.codex import CodexClient, CodexQuotaClient
             self.codex = CodexClient(
                 model=self.model, reasoning_effort=self.config.reasoning_effort
@@ -166,6 +181,8 @@ class Brain:
         PROVIDER_RECHECK_SECONDS, so a persistent problem doesn't start
         runtimes every heartbeat.
         """
+        if self.provider == "gemini":
+            return await self.transport.preflight()
         if self.provider != "codex":
             return await self._claude_preflight()
         from sellbird.codex import CodexError
@@ -717,7 +734,22 @@ class Brain:
         except Exception as e:  # the transport's failure, or the timeout
             logger.warning(f"Brain transport call failed ({agent}/{task}): {type(e).__name__}: {e}")
             return ""
-        return str(text or "")
+        text = str(text or "")
+        if text and self.provider == "gemini" and self.state is not None:
+            await self._record_gemini_usage(agent, task)
+        return text
+
+    async def _record_gemini_usage(self, agent: str, task: str):
+        """Count one Gemini call against its own daily budget and log its
+        tokens. Free tier, so cost is 0. A failed write never fails the call."""
+        try:
+            await self.state.increment_usage(provider="gemini")
+            await self.state.record_usage_event(
+                agent=agent, task=task, model=self.model, num_turns=1,
+                source="gemini_api", provider="gemini",
+                **(getattr(self.transport, "last_usage", None) or {}))
+        except Exception as e:
+            logger.warning(f"Could not record Gemini usage: {e}")
 
     def load_prompt(self, prompt_name: str, **kwargs) -> str:
         """Load a prompt template from the prompts/ directory and fill in variables."""

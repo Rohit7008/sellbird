@@ -68,7 +68,7 @@ def test_load_brain_config(tmp_path):
     assert load_brain_config(str(path)).provider == "claude"  # no section
     path.write_text(yaml.dump({"brain": {"provider": "codex", "model": "gpt-5.5"}}))
     assert load_brain_config(str(path)) == BrainConfig(provider="codex", model="gpt-5.5")
-    path.write_text(yaml.dump({"brain": {"provider": "gemini"}}))
+    path.write_text(yaml.dump({"brain": {"provider": "mistral"}}))
     with pytest.raises(ConfigError):  # never silently becomes Claude
         load_brain_config(str(path))
 
@@ -367,11 +367,12 @@ async def test_existing_usage_rows_become_claude(tmp_path):
     assert [(r["provider"], r["output_tokens"]) for r in rows] == [("claude", 5)]
     assert await sm.get_usage_today("claude") == 7
     assert await sm.get_usage_today("codex") == 0
+    assert await sm.get_usage_today("gemini") == 0  # v24 column added to an old database
     summary = await sm.get_state_summary()
     assert summary["usage_today"] == 7
-    assert summary["usage_today_by_provider"] == {"claude": 7, "codex": 0}
+    assert summary["usage_today_by_provider"] == {"claude": 7, "codex": 0, "gemini": 0}
     with pytest.raises(ValueError):
-        await sm.record_usage_event(provider="gemini")
+        await sm.record_usage_event(provider="mistral")
 
 
 # ── training and setup preserve the selection ──

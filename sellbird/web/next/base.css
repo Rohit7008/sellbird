@@ -85,3 +85,8 @@ ul.spotted li { margin: var(--s2) 0; }
 textarea { resize: vertical; }
 @media (max-width: 820px) { .draft { grid-template-columns: 1fr; } .why { border-left: 0; padding-left: 0; } }
 .suggest { margin: var(--s2) 0; padding-left: var(--s3); border-left: 1px solid var(--line); }
+/* Markets */
+.form { max-width: 620px; }
+.group { margin-top: var(--s4); }
+.sig { display: flex; justify-content: space-between; gap: var(--s4); align-items: flex-start; }
+.sig .chip { flex: none; min-width: 52px; }

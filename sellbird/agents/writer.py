@@ -25,6 +25,7 @@ from sellbird.integrations.mail_provider import NATIVE_PROVIDERS
 from sellbird.models.campaign import Campaign, EmailStep
 from sellbird.state import WRITABLE_EMAIL_STATUSES, StateManager
 from sellbird.sending_mode import sync_sending_mode
+from sellbird.service_match import service_line
 from sellbird.site_facts import site_facts
 from sellbird.startups import startup_facts
 from sellbird.untrusted import UNTRUSTED_RULE, fence
@@ -38,6 +39,10 @@ logger = logging.getLogger("sellbird.writer")
 # prospect before Sellbird stops trying (status 'write_failed'). A provider
 # outage never counts; only a reply that came back unusable does.
 MAX_WRITE_ATTEMPTS = 3
+# The Scout keeps up to 4 decision-makers per company; only this many are
+# ever written to, so a small firm doesn't get four cold emails at once.
+# The rest stay as fallbacks.
+MAX_WRITE_PER_COMPANY = 2
 WRITE_ATTEMPTS_KEY = "write_attempts:"
 
 # Merge variables that name a person; a company inbox has none of them.
@@ -200,6 +205,23 @@ def footer_rule(config, rules: str) -> str:
     return "\n".join(lines)
 
 
+
+def cap_per_company(prospects: list, already: dict[str, int],
+                    cap: int = MAX_WRITE_PER_COMPANY) -> list:
+    """Keep at most ``cap`` prospects per company, counting those already
+    written to, best score first. Prospects with no company are all kept.
+    Order of the kept prospects is preserved."""
+    used = dict(already)
+    keep = set()
+    for p in sorted(prospects, key=lambda p: -(p.score or 0)):
+        cid = p.company_id
+        if not cid:
+            keep.add(id(p))
+        elif used.get(cid, 0) < cap:
+            used[cid] = used.get(cid, 0) + 1
+            keep.add(id(p))
+    return [p for p in prospects if id(p) in keep]
+
 class Writer:
     def __init__(
         self,
@@ -264,6 +286,8 @@ class Writer:
             p for p in prospects_with_email
             if not await self.state.colleague_who_replied(p.id)
         ]
+        prospects_with_email = cap_per_company(
+            prospects_with_email, await self._already_written(prospects_with_email))
         if not prospects_with_email:
             logger.info(
                 "Writer: No prospects with deliverable (verified/risky) emails yet."
@@ -380,6 +404,18 @@ class Writer:
     def _require_tip(self) -> bool:
         """writer.require_tip, or False when the config has none."""
         return bool(getattr(getattr(self.config, "writer", None), "require_tip", False))
+
+    async def _already_written(self, prospects) -> dict[str, int]:
+        """Per company: contacts already past 'new' (written, sent, replied)."""
+        counts: dict[str, int] = {}
+        lookup = getattr(self.state, "get_contacts_for_company", None)
+        for cid in {p.company_id for p in prospects if p.company_id}:
+            try:
+                contacts = await lookup(cid) if lookup else []
+            except Exception:
+                contacts = []
+            counts[cid] = sum(1 for c in contacts if (c.status or "new") != "new")
+        return counts
 
     async def _site_facts(self, company_id) -> list[str]:
         """Homepage findings for the prompt, unless writer.site_facts is off."""
@@ -612,6 +648,7 @@ class Writer:
         prompt += await self._feedback_block([prospect.id])
         rules = getattr(self, "email_rules", "")
         prompt += offer_block(self.config)
+        prompt += await service_line(getattr(self, "state", None), prospect.company_id, company)
         prompt += operator_rules_block(rules)
         if rules:
             shape = (

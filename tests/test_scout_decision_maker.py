@@ -427,3 +427,49 @@ async def test_scout_search_web_uses_tinyfish_backend():
     assert called == [("tinyfish", "Denver roofers", "tf_key")]
     assert len(results) == 1
     assert results[0][0] == "https://summit.example"
+
+
+class _NamingBrain:
+    """Stands in for Gemini: names people, one of them invented."""
+
+    paused_reason = ""
+
+    def __init__(self, answer):
+        self.answer, self.calls = answer, 0
+
+    async def think_json(self, prompt, **kw):
+        self.calls += 1
+        return self.answer
+
+
+@pytest.mark.asyncio
+async def test_model_tops_up_to_four_with_only_real_names(no_network):
+    about = ("<h2>Leadership</h2><p>Dale Whitlock, Owner</p>"
+             "<div>Meera Iyer heads marketing</div><div>Sales lead: Karan Shah</div>")
+    pages = {
+        "https://whitlockheating.test": '<a href="/about-us/">About Us</a>',
+        "https://whitlockheating.test/about-us/": about,
+    }
+    scout = site_scout(pages)
+    scout.brain = _NamingBrain([{"name": "Meera Iyer", "title": "Head of Marketing"},
+                                {"name": "Karan Shah", "title": "Sales Lead"},
+                                {"name": "Dale Whitlock", "title": "Owner"},
+                                {"name": "Ghost Person", "title": "CEO"}])
+    members = await scout._scrape_team_page("whitlockheating.test")
+    names = [(m["first_name"], m["last_name"]) for m in members]
+    assert names[0] == ("Dale", "Whitlock")
+    assert ("Meera", "Iyer") in names and ("Karan", "Shah") in names
+    assert ("Ghost", "Person") not in names
+    assert names.count(("Dale", "Whitlock")) == 1
+    assert scout.brain.calls == 1
+
+
+@pytest.mark.asyncio
+async def test_no_model_call_when_paused(no_network):
+    pages = {"https://whitlockheating.test": '<a href="/about-us/">About Us</a>',
+             "https://whitlockheating.test/about-us/": WHITLOCK}
+    scout = site_scout(pages)
+    scout.brain = _NamingBrain([])
+    scout.brain.paused_reason = "Gemini free-tier limit reached"
+    await scout._scrape_team_page("whitlockheating.test")
+    assert scout.brain.calls == 0

@@ -81,7 +81,7 @@ MAX_SITE_PAGES = 6
 MAX_SITE_FETCHES = 10
 FALLBACK_SITE_PATHS = ("/about", "/about-us", "/team", "/our-team", "/contact", "/contact-us")
 # Named decision makers taken from one company per visit, likeliest first.
-MAX_CONTACTS_PER_COMPANY = 2
+MAX_CONTACTS_PER_COMPANY = 4
 # With no evidence of a company's email format, guess first@ only when
 # something independent of its website says it is small: the ICP's company
 # size, the company's own size on file, or a local-business listing as its
@@ -1541,6 +1541,7 @@ Respond ONLY with the JSON array."""
             found = []
         if not found:
             found = self._people_from_cards(site["pages"])
+        found = await self._top_up_people(found, site["pages"])
 
         addresses: list[str] = []
         for _, html in site["pages"]:
@@ -1550,6 +1551,19 @@ Respond ONLY with the JSON array."""
         site["addresses"] = addresses
         await self._learn_email_evidence(domain, addresses, found)
         return found
+
+    async def _top_up_people(self, found: list[dict], pages: list[tuple[str, str]]) -> list[dict]:
+        """Fewer than MAX_CONTACTS_PER_COMPANY found by rule: one model call
+        reads the same pages for more (people_ai keeps only names really on
+        them). Skipped while the brain is paused; a failure keeps ``found``."""
+        need = MAX_CONTACTS_PER_COMPANY - len(found)
+        if need <= 0 or self.brain is None or getattr(self.brain, "paused_reason", ""):
+            return found
+        from sellbird.collectors.people_ai import extract_people
+        have = {(m.get("first_name", "").casefold(), m.get("last_name", "").casefold()) for m in found}
+        extra = [m for m in await extract_people(self.brain, pages, need=need)
+                 if (m["first_name"].casefold(), m["last_name"].casefold()) not in have]
+        return sorted(found + extra, key=lambda m: -(m.get("rank") or 0))
 
     async def _learn_email_evidence(self, domain: str, addresses: list[str], found: list[dict]):
         """Published addresses → the domain's pattern (and the exact address of

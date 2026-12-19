@@ -417,7 +417,7 @@ class PaneSessions:
 
 
 # The app pages themselves: they carry no token (it arrives in the URL fragment).
-PAGE_PATHS = ("/", "/next")
+PAGE_PATHS = ("/", "/next", "/classic")
 
 
 def is_public_path(method: str, path: str) -> bool:

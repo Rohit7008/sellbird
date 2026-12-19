@@ -82,3 +82,26 @@ def test_companies_list_carries_gaps_and_the_pitched_service(client, monkeypatch
     row = next(r for r in rows if r["id"] == "c1")
     assert row["gaps"] == ["Running Google Ads", "No chat on the site"]
     assert row["pitch"] == "AI chatbot and instant lead follow-up"
+
+
+def test_classic_serves_the_old_app(client):
+    r = client.get("/classic")
+    assert r.status_code == 200
+    assert "/static/app.js" in r.text
+
+
+OLD_PAGES_TO_NEW = {
+    "today": "today", "agent": "today", "stat": "today", "log": "settings", "activity": "settings",
+    "person": "lead", "companies": "leads", "prospects": "leads", "discover": "markets", "signals": "markets",
+    "campaigns": "drafts", "outbox": "drafts", "conversations": "chats", "inboxes": "settings",
+    "usage": "settings", "settings": "settings", "company": "settings", "controls": "settings",
+}
+
+
+def test_every_old_page_has_a_home():
+    router = (NEXT / "js" / "router.js").read_text()
+    views_dir = NEXT / "js" / "views"
+    registered = "".join(p.read_text() for p in views_dir.glob("*.js"))
+    for old, new in OLD_PAGES_TO_NEW.items():
+        assert f"'{new}'" in router, (old, new)
+        assert f"views.{new} =" in registered, (old, new)

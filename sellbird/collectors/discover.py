@@ -1125,6 +1125,16 @@ class OpenStreetMap(DiscoveryProvider):
         "lokanta": ['amenity=restaurant'],
         "meyhane": ['amenity=restaurant', 'amenity=bar'],
         "kafe": ['amenity=cafe'],
+        # Scaleyze fork: Mumbai service businesses.
+        "clinic": ['amenity=clinic', 'healthcare=clinic'],
+        "real estate": ['office=estate_agent'],
+        "coaching": ['amenity=college', 'office=educational_institution'],
+        "interior": ['shop=interior_decoration', 'craft=interior_decorator'],
+        "travel agen": ['shop=travel_agency', 'office=travel_agent'],
+        "car dealer": ['shop=car'],
+        "gym": ['leisure=fitness_centre'],
+        "salon": ['shop=hairdresser', 'shop=beauty'],
+        "wedding": ['office=event_management', 'shop=wedding'],
     }
 
     def _tags(self, term: str) -> list[str]:

@@ -1770,3 +1770,14 @@ async def test_osm_maps_food_and_drink_terms():
     assert provider._tags("esnaf lokantası") == ["amenity=restaurant"]
     assert provider._tags("meyhane") == ["amenity=restaurant", "amenity=bar"]
     assert provider._tags("kafe") == ["amenity=cafe"]
+
+
+@pytest.mark.parametrize("term,tag", [
+    ("clinic", "amenity=clinic"), ("real estate agent", "office=estate_agent"),
+    ("coaching institute", "amenity=college"), ("interior designer", "shop=interior_decoration"),
+    ("travel agency", "shop=travel_agency"), ("car dealer", "shop=car"),
+    ("gym", "leisure=fitness_centre"), ("salon", "shop=hairdresser"), ("salon", "shop=beauty"),
+    ("wedding planner", "office=event_management"),
+])
+def test_mumbai_terms_map_to_osm_tags(term, tag):
+    assert tag in D.OpenStreetMap()._tags(term)

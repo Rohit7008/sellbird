@@ -2540,6 +2540,15 @@ async function loadCompanies() {
   renderCompaniesPage(_companiesPage);
 }
 
+// Call and WhatsApp links for a business number; digits only go into the URLs.
+function phoneLinks(phone) {
+  const digits = String(phone || '').replace(/[^0-9+]/g, '');
+  if (!digits) return '';
+  const wa = digits.replace(/^\+/, '');
+  return '<a href="tel:' + escHtml(digits) + '" onclick="event.stopPropagation()">' + escHtml(phone) + '</a>' +
+    ' · <a href="https://wa.me/' + escHtml(wa) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">WhatsApp</a>';
+}
+
 function renderCompaniesPage(page) {
   const el = document.getElementById('companies-list');
   const data = _companies;
@@ -2549,7 +2558,7 @@ function renderCompaniesPage(page) {
   let html = '<div class="table-card"><table class="nowrap"><thead><tr><th>Company</th>' +
     '<th title="Company fit, 0-100: sector, decision maker, reachability, buying signal. Hover a score for why.">Fit</th>' +
     '<th title="Hover a status for why the company was or wasn\'t contacted">Status</th>' +
-    '<th>Industry</th><th>Location</th><th class="num">Contacts</th><th>Added</th></tr></thead><tbody>';
+    '<th>Industry</th><th>Location</th><th>Phone</th><th class="num">Contacts</th><th>Added</th></tr></thead><tbody>';
   data.slice(start, start + COMPANIES_PER_PAGE).forEach((c, j) => {
     const i = start + j;
     const website = c.website || (c.domain ? 'https://' + c.domain : '');
@@ -2566,6 +2575,7 @@ function renderCompaniesPage(page) {
       '<td title="' + escHtml(c.register_why || '') + '">' + escHtml(c.register_status || '') + '</td>' +
       '<td>' + (c.industry ? '<span class="tag">' + escHtml(c.industry) + '</span>' : '') + '</td>' +
       '<td>' + escHtml(c.location) + '</td>' +
+      '<td>' + phoneLinks(c.phone) + '</td>' +
       '<td class="num">' + (c.contact_count || 0) + '</td>' +
       '<td class="muted">' + relTime(c.created_at) + '</td></tr>';
   });
@@ -2610,6 +2620,7 @@ function companyInfoCard(company, profile) {
     '<span class="meta">' + (typeof company.fit === 'number' ? 'Fit ' + company.fit + ' / 100' : '') + '</span></div>' +
     '<table><tbody>' +
     row('Website', link(website, c.domain || website)) +
+    row('Phone', phoneLinks(c.phone)) +
     row('Sector', escHtml(c.industry)) +
     row('Area', escHtml(c.location)) +
     row('Why selected', escHtml(reg.why_selected || (company.fit_reasons || []).join(' · '))) +

@@ -1069,6 +1069,10 @@ class OpenStreetMap(DiscoveryProvider):
     # independence at the DNS level is not enough.
     ENDPOINTS = (
         "https://overpass-api.de/api/interpreter",
+        # Added 2026-12-19: overpass-api.de was at capacity and kumi broken for
+        # hours; --coverage showed openstreetmap.fr full planet (count=42).
+        "https://overpass.openstreetmap.fr/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
     )
     # Overpass etiquette for a shipped tool: modest volume, no parallelism.

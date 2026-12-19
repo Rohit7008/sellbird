@@ -6,6 +6,7 @@ enforced before spending rather than after, that a re-run doesn't duplicate
 anyone, and that directories never make it in.
 """
 
+import itertools
 import asyncio
 import json
 import os
@@ -996,7 +997,7 @@ async def test_every_mirror_failing_is_an_error_that_names_the_cause(monkeypatch
     """Throttling is not the only way the free mirrors go away, and the error
     a user reads has to be true of what actually happened."""
     monkeypatch.setattr(D.OpenStreetMap, "BACKOFF", 0.0)
-    statuses = iter((502, 503, 500))
+    statuses = itertools.cycle((502, 503, 500))
     seen = []
 
     def handler(request):

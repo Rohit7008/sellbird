@@ -44,13 +44,12 @@ def test_every_old_tab_is_still_a_screen_inside_one_of_the_seven_places():
         assert f'<div id="{screen}" class="section' in html, screen
 
 
-def test_the_logo_is_the_signature_file_not_typed_text(client):
+def test_the_logo_is_the_scaleup_wordmark(client):
     html = client.get("/").text
-    assert "<span>sellbird</span>" not in html
-    assert 'class="logo"' in html
-    svg = client.get("/static/sellbird-signature.svg")
-    assert svg.status_code == 200 and svg.headers["content-type"].startswith("image/svg+xml")
-    assert "sellbird-signature.svg" in client.get("/static/app.css").text
+    assert '<span class="logo">Scaleup</span>' in html
+    assert "<title>Scaleup</title>" in html
+    icon = client.get("/static/scaleup-mark.svg")
+    assert icon.status_code == 200 and icon.headers["content-type"].startswith("image/svg+xml")
 
 
 def test_the_layout_sizes_to_its_own_frame():

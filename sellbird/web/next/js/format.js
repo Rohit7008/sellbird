@@ -15,7 +15,7 @@ const COUNTRIES = {
   oman: 'OM', israel: 'IL', egypt: 'EG', nigeria: 'NG', kenya: 'KE', 'south africa': 'ZA', morocco: 'MA', ghana: 'GH',
 };
 
-// Regions whose name belongs to exactly one country (Georgia is left out: US state or country).
+// Regions whose name belongs to exactly one country (Georgia: US state or country; Punjab: India or Pakistan).
 const REGIONS = {
   US: ['alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware', 'florida',
     'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine', 'maryland',
@@ -23,8 +23,8 @@ const REGIONS = {
     'new hampshire', 'new jersey', 'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio', 'oklahoma',
     'oregon', 'pennsylvania', 'rhode island', 'south carolina', 'south dakota', 'tennessee', 'texas', 'utah',
     'vermont', 'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming', 'district of columbia'],
-  IN: ['maharashtra', 'karnataka', 'tamil nadu', 'kerala', 'gujarat', 'rajasthan', 'uttar pradesh', 'madhya pradesh',
-    'west bengal', 'telangana', 'andhra pradesh', 'bihar', 'odisha', 'punjab', 'haryana', 'assam', 'jharkhand',
+  IN: ['maharashtra', 'maharastra', 'karnataka', 'tamil nadu', 'kerala', 'gujarat', 'rajasthan', 'uttar pradesh', 'madhya pradesh',
+    'west bengal', 'telangana', 'andhra pradesh', 'bihar', 'odisha', 'haryana', 'assam', 'jharkhand',
     'chhattisgarh', 'uttarakhand', 'himachal pradesh', 'goa', 'tripura', 'meghalaya', 'manipur', 'nagaland',
     'mizoram', 'arunachal pradesh', 'sikkim', 'delhi', 'new delhi', 'jammu and kashmir', 'ladakh', 'puducherry',
     'chandigarh'],
@@ -36,10 +36,11 @@ const REGIONS = {
 };
 const REGION_CODE = Object.fromEntries(Object.entries(REGIONS).flatMap(([cc, names]) => names.map((n) => [n, cc])));
 
-/** ISO alpha-2 code when the last part of the address names a country or an unambiguous region, else ''. */
+/** ISO alpha-2 code when the last part of the address names a country or an unambiguous region, else ''.
+ *  A city on its own ("Mumbai") gives '': it is not in either table. */
 export function countryCode(location) {
   const parts = String(location || '').split(',').map((p) => p.trim().toLowerCase()).filter(Boolean);
-  if (parts.length < 2) return '';   // a city alone is never enough
+  if (!parts.length) return '';
   const last = parts[parts.length - 1].replace(/\s+\d[\d\s-]*$/, '');   // drop a trailing postcode
   return COUNTRIES[last] || REGION_CODE[last] || '';
 }

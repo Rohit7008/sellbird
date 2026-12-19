@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import sellbird.dashboard as dash
+from sellbird.signals import seed_signal_catalog
 from sellbird.state import StateManager
 
 ORIGIN = "http://127.0.0.1:5555"
@@ -21,7 +22,11 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(dash, "ENV_FILE", tmp_path / ".env")
     monkeypatch.setattr(dash, "DB_PATH", db)
     dash.token_store.configure(tmp_path / "data" / "dashboard-token")
-    asyncio.run(StateManager(db_path=str(db)).init_db())
+    async def _init():
+        state = StateManager(db_path=str(db))
+        await state.init_db()
+        await seed_signal_catalog(state)
+    asyncio.run(_init())
     with TestClient(dash.app, base_url=ORIGIN) as c:
         yield c
 
@@ -57,3 +62,23 @@ def test_next_static_assets_are_served(client):
               "logo/lockup-caps.svg", "logo/favicon.svg", "logo/app-icon.svg",
               "fonts/figtree-variable.woff2"):
         assert client.get(f"/static/next/{p}").status_code == 200, p
+
+
+def test_companies_list_carries_gaps_and_the_pitched_service(client, monkeypatch):
+    import sqlite3
+    import sellbird.config as sellbird_config
+    from types import SimpleNamespace
+    monkeypatch.setattr(sellbird_config, "load_config", lambda *a, **k: SimpleNamespace(
+        icp=SimpleNamespace(industries=["dentist"], titles=["Owner"], hiring_signals=[]),
+        compliance=SimpleNamespace(do_not_contact=[])))
+    with sqlite3.connect(dash.DB_PATH) as c:
+        c.execute("INSERT INTO companies (id, name, domain, location, source) VALUES "
+                  "('c1', 'Al Noor Dental', 'alnoor.example', 'Dubai, United Arab Emirates', 'test')")
+        c.executemany("INSERT INTO observations (id, company_id, prospect_id, signal_code, value_num) "
+                      "VALUES (?, 'c1', '', ?, ?)",
+                      [("o1", "RUNNING_GOOGLE_ADS", 1), ("o2", "NO_CHAT_WIDGET", 1), ("o3", "NO_INSTAGRAM_LINK", 0)])
+    token = dash.token_store.get()
+    rows = client.get("/api/companies", headers={"Authorization": f"Bearer {token}"}).json()
+    row = next(r for r in rows if r["id"] == "c1")
+    assert row["gaps"] == ["Running Google Ads", "No chat on the site"]
+    assert row["pitch"] == "AI chatbot and instant lead follow-up"

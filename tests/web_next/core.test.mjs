@@ -33,6 +33,10 @@ test('countryCode is certain or empty', () => {
   assert.equal(countryCode('Leeds, United Kingdom'), 'GB');
   assert.equal(countryCode('London, UK'), 'GB');
   assert.equal(countryCode('Vasai'), '');
+  assert.equal(countryCode('Mumbai'), '');
+  assert.equal(countryCode('Maharashtra'), 'IN');
+  assert.equal(countryCode('Maharastra'), 'IN');
+  assert.equal(countryCode('Mumbai, Maharashtra 400050'), 'IN');
   assert.equal(countryCode('Atlanta, Georgia'), '');
   assert.equal(countryCode(''), '');
   assert.equal(countryCode(null), '');

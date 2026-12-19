@@ -70,3 +70,4 @@ label { display: block; font-weight: 600; font-size: 13px; margin: var(--s3) 0 v
 .items .item p { font-size: 14px; margin-top: 2px; }
 .items .item .btn { flex: none; }
 @media (max-width: 820px) { .items .item { flex-direction: column; align-items: flex-start; } .stat b { font-size: 34px; } }
+.pager { display: flex; gap: var(--s3); align-items: center; margin-top: var(--s4); }

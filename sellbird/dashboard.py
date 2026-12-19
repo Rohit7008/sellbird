@@ -990,7 +990,36 @@ async def get_companies():
     except Exception as e:
         # A config that won't load must not take the Companies tab down with it.
         logger.warning(f"Company fit unavailable: {e}")
+    await _attach_gaps(rows)
     return rows[:COMPANIES_TAB_LIMIT]
+
+
+# What the Leads list shows as "what we spotted", in this order.
+GAP_LABELS = {
+    "RUNNING_GOOGLE_ADS": "Running Google Ads", "RUNNING_META_ADS": "Running Meta ads",
+    "NO_CHAT_WIDGET": "No chat on the site", "NO_WHATSAPP_BUTTON": "No WhatsApp button",
+    "NO_ONLINE_BOOKING": "No online booking", "NOT_MOBILE_FRIENDLY": "Breaks on phones",
+    "NO_WEBSITE": "No website", "NO_INSTAGRAM_LINK": "No Instagram",
+}
+
+
+async def _attach_gaps(rows: list[dict]) -> None:
+    """Add gaps (labels of true gap signals) and pitch (the one service) to each company."""
+    from sellbird.service_match import pick_service
+    codes = list(GAP_LABELS) + ["SITE_PAGE_COUNT", "BLOG_STALE"]
+    marks = ",".join("?" * len(codes))
+    obs = await query_db(
+        f"SELECT company_id, signal_code, value_num FROM observations o WHERE signal_code IN ({marks}) "
+        f"AND observed_at = (SELECT MAX(observed_at) FROM observations i WHERE i.company_id = o.company_id "
+        f"AND i.signal_code = o.signal_code)", tuple(codes))
+    current: dict[str, dict] = {}
+    for o in obs:
+        current.setdefault(o["company_id"], {})[o["signal_code"]] = o["value_num"]
+    for c in rows:
+        cur = current.get(c["id"], {})
+        c["gaps"] = [label for code, label in GAP_LABELS.items() if cur.get(code) == 1]
+        picked = pick_service(cur, [])
+        c["pitch"] = picked[0] if picked else ""
 
 
 @app.get("/api/export/companies.csv")

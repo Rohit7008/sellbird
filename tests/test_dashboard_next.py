@@ -105,3 +105,24 @@ def test_every_old_page_has_a_home():
     for old, new in OLD_PAGES_TO_NEW.items():
         assert f"'{new}'" in router, (old, new)
         assert f"views.{new} =" in registered, (old, new)
+
+
+def _next_files():
+    return [p for p in NEXT.rglob("*") if p.is_file() and p.suffix in (".js", ".css", ".html", ".svg")]
+
+
+def test_no_sellbird_text_in_next():
+    for p in _next_files():
+        # /api/sellbird/status is a server endpoint name, never shown on screen.
+        text = p.read_text(encoding="utf-8").lower().replace("/api/sellbird/", "")
+        assert "sellbird" not in text, p
+
+
+def test_next_files_under_400_lines():
+    for p in _next_files():
+        assert len(p.read_text(encoding="utf-8").splitlines()) < 400, p
+
+
+def test_no_uppercase_transform_in_next_css():
+    for p in NEXT.glob("*.css"):
+        assert "uppercase" not in p.read_text(encoding="utf-8"), p

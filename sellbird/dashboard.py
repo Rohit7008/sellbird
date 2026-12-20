@@ -4719,7 +4719,7 @@ BINARY_TYPES = {".woff2": "font/woff2", ".woff": "font/woff", ".png": "image/png
 
 
 @app.get("/static/{path:path}")
-async def static_file(path: str):
+async def static_file(path: str, request: Request):
     """Serve the dashboard's own assets from disk.
 
     Read per-request rather than cached at import: editing app.css and hitting
@@ -4732,16 +4732,25 @@ async def static_file(path: str):
     if not target.is_file() or not target.is_relative_to(root):
         return PlainTextResponse("not found", status_code=404)
 
+    in_next = path.startswith("next/")   # the new app caches; the classic one never did
     if target.suffix in BINARY_TYPES:
         return Response(
             target.read_bytes(),
             media_type=BINARY_TYPES[target.suffix],
-            headers={"Cache-Control": "public, max-age=604800"},
+            headers={"Cache-Control": "private, max-age=604800" if in_next else "no-store"},
         )
+    headers = {"Cache-Control": "no-store"}
+    if in_next:
+        # Always check, but answer 304 when the file has not changed.
+        st = target.stat()
+        etag = f'"{st.st_mtime_ns:x}-{st.st_size:x}"'
+        headers = {"Cache-Control": "private, no-cache", "ETag": etag}
+        if request.headers.get("if-none-match") == etag:
+            return Response(status_code=304, headers=headers)
     return PlainTextResponse(
         target.read_text(encoding="utf-8"),
         media_type=TEXT_TYPES.get(target.suffix, "text/plain"),
-        headers={"Cache-Control": "no-store"},
+        headers=headers,
     )
 
 

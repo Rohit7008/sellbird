@@ -134,10 +134,11 @@ function stop(step, finished) {
   if (ui) { ui.remove(); ui = null; }
 }
 
-const reflow = () => { if (idx >= 0) paint(findTarget(STEPS[idx])); };
+let queued = 0;
+const reflow = () => { if (idx >= 0 && !queued) queued = requestAnimationFrame(() => { queued = 0; if (idx >= 0) paint(findTarget(STEPS[idx])); }); };
 if (typeof window !== 'undefined') {   // the tests import this file in Node, where there is no page
   window.addEventListener('resize', reflow);
-  window.addEventListener('scroll', reflow, true);
+  window.addEventListener('scroll', reflow, { capture: true, passive: true });
   window.addEventListener('hashchange', () => {
     if (idx < 0) return;
     if (advances(STEPS[idx], { type: 'route', name: current().name })) go(1); else show();

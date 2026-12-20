@@ -35,12 +35,10 @@ function paintMenu(active = current().name) {
 }
 
 async function refreshCounts() {
-  const [today, companies, agent, limits] = await Promise.all([
-    api('/api/today'), api('/api/companies'), api('/api/sellbird/status'), api('/api/limits'),
-  ]);
+  const [today, agent, limits] = await Promise.all([api('/api/today'), api('/api/sellbird/status'), api('/api/limits')]);
   const st = (today && today.stats) || {};
   state.counts = {
-    leads: Array.isArray(companies) ? companies.length : st.companies,
+    leads: st.companies,
     drafts: st.outbox_pending,
     chats: st.needs_human,
   };

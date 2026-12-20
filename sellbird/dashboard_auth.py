@@ -61,6 +61,8 @@ TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{43,128}")
 _PORT_RE = re.compile(r":[0-9]{1,5}")
 _IS_WINDOWS = os.name == "nt"
 
+NEXT_STATIC = "/static/next/"
+
 SECURITY_HEADERS = [
     (b"cache-control", b"no-store"),
     # same-origin, not no-referrer: under no-referrer Firefox (per the Fetch
@@ -482,9 +484,15 @@ class DashboardGuard:
 
         async def send_secured(message):
             if message["type"] == "http.response.start":
-                existing = [(k, v) for k, v in message.get("headers", [])
-                            if k.lower() not in {h for h, _ in SECURITY_HEADERS}]
-                message = {**message, "headers": existing + SECURITY_HEADERS}
+                # The new app's own files (fonts, scripts, styles) choose their caching so a
+                # page load is not 60 downloads; everything else, including every API
+                # answer, stays no-store.
+                own = {h for h, _ in SECURITY_HEADERS}
+                if scope.get("path", "").startswith(NEXT_STATIC):
+                    own.discard(b"cache-control")
+                existing = [(k, v) for k, v in message.get("headers", []) if k.lower() not in own]
+                extra = [h for h in SECURITY_HEADERS if h[0] in own]
+                message = {**message, "headers": existing + extra}
             await send(message)
 
         async def deny(status: int, code: str, message: str, extra=()):

@@ -132,3 +132,12 @@ def test_root_serves_new_app_and_classic_keeps_old(client):
     assert "/static/next/js/main.js" in client.get("/").text
     assert "/static/app.js" in client.get("/classic").text
     assert "/static/next/js/main.js" in client.get("/next").text
+
+
+def test_next_assets_are_cached_but_the_api_and_classic_app_never_are(client):
+    js = client.get("/static/next/js/main.js")
+    assert js.headers["cache-control"] == "private, no-cache" and js.headers["etag"]
+    assert client.get("/static/next/js/main.js", headers={"If-None-Match": js.headers["etag"]}).status_code == 304
+    assert client.get("/static/next/fonts/figtree-variable.woff2").headers["cache-control"].startswith("private, max-age=")
+    assert client.get("/static/app.js").headers["cache-control"] == "no-store"
+    assert client.get("/api/today").headers["cache-control"] == "no-store"

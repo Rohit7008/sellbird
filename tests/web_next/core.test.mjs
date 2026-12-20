@@ -69,7 +69,7 @@ test('api returns json, null on network error, and post passes the refusal throu
   globalThis.authFetch = async () => new Response('{"a":1}', { status: 200 });
   assert.deepEqual(await api('/api/x'), { a: 1 });
   globalThis.authFetch = async () => { throw new Error('offline'); };
-  assert.equal(await api('/api/x'), null);
+  assert.equal(await api('/api/offline'), null);
   let sent = null;
   globalThis.authFetch = async (p, o) => { sent = o; return new Response('{"error":"busy"}', { status: 409 }); };
   assert.deepEqual(await post('/api/x', { k: 1 }), { success: false, error: 'busy' });
@@ -82,4 +82,14 @@ test('parseHash reads routes and ids', () => {
   assert.deepEqual(parseHash('#leads'), { name: 'leads', params: {} });
   assert.deepEqual(parseHash('#lead/c%201'), { name: 'lead', params: { id: 'c 1' } });
   assert.deepEqual(parseHash('#settings/keys'), { name: 'settings', params: { id: 'keys' } });
+});
+
+test('repeat GETs share one answer for a moment, and a write clears them', async () => {
+  let calls = 0;
+  globalThis.authFetch = async () => { calls += 1; return new Response('{"n":' + calls + '}', { status: 200 }); };
+  const [a, b] = await Promise.all([api('/api/shared'), api('/api/shared')]);
+  assert.deepEqual(a, b);
+  assert.equal(calls, 1);
+  await post('/api/anything');
+  assert.deepEqual(await api('/api/shared'), { n: 3 });
 });

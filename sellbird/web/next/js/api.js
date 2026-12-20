@@ -7,7 +7,7 @@ export function onLocked(fn) { lockedHook = fn; }
 
 const LOCK_STATUSES = new Set([401, 403, 503]);
 
-export async function api(path, opts) {
+async function request(path, opts) {
   try {
     const r = await globalThis.authFetch(path, opts);
     if (LOCK_STATUSES.has(r.status)) {
@@ -24,6 +24,26 @@ export async function api(path, opts) {
   } catch {
     return null;
   }
+}
+
+// Repeat GETs within a few seconds share one answer (the menu and the page ask for the same things),
+// and any write clears them so a count never lags behind an approval.
+const recent = new Map();
+const FRESH_MS = 3000;
+
+export function api(path, opts) {
+  const get = !opts || !opts.method || opts.method === 'GET';
+  if (!get) recent.clear();
+  else {
+    const hit = recent.get(path);
+    if (hit && Date.now() - hit.at < FRESH_MS) return hit.p;
+  }
+  const p = request(path, opts);
+  if (get) {
+    recent.set(path, { at: Date.now(), p });
+    p.then((r) => { if (r === null) recent.delete(path); });
+  }
+  return p;
 }
 
 export function post(path, body) {

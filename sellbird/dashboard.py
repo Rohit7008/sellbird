@@ -1073,6 +1073,39 @@ async def get_company_contacts(company_id: str):
     return rows
 
 
+@app.post("/api/companies/{company_id}/draft")
+async def draft_for_company(company_id: str, request: Request):
+    """Write the first email for one business now: {"prospect_id": ...} picks
+    the person, else the best-scored contact whose address is checked. The
+    draft waits in the Outbox for approval; nothing is sent."""
+    from sellbird.agents.writer import Writer
+    from sellbird.brain import Brain
+    from sellbird.config import load_config, load_env
+    from sellbird.state import WRITABLE_EMAIL_STATUSES
+    body = await _json_body(request)
+    state = _state()
+    await state.init_db()
+    people = await state.get_contacts_for_company(company_id)
+    wanted = str(body.get("prospect_id") or "")
+    if wanted:
+        people = [p for p in people if p.id == wanted]
+    if not people:
+        return _refuse("No person has been found at this business yet.")
+    person = next((p for p in people if p.email and (p.email_status or "guess") in WRITABLE_EMAIL_STATUSES), None)
+    if person is None:
+        return _refuse("Nobody here has a checked email address yet. Add a Reoon, ZeroBounce or Hunter key under Settings.")
+    try:
+        _load_dotenv_now()
+        config = load_config(str(_resolve_config_file()))
+        result = await Writer(Brain(state, config.brain), state, config, load_env()).write_for(person)
+    except Exception as e:  # the AI provider, config or database failed: say so, never a bare 500
+        return _refuse(f"Could not write the draft: {e}", 500)
+    if not result["success"]:
+        return _refuse(result["message"])
+    await state.log_action("draft_requested", "user", {"company_id": company_id, "prospect_id": person.id, "via": _who(request)})
+    return {**result, "prospect_id": person.id, "to": person.email}
+
+
 # ── Feedback ──
 
 
@@ -3578,21 +3611,26 @@ async def get_numbers(days: int = 30, tz: int = 0, campaign: str = ""):
             {"key": "replied", "label": "Replied", "n": await count(replied, cohort_args)},
             {"key": "meeting", "label": "Meeting", "n": await count(met, cohort_args)},
         ]
-        camps = await query_db("SELECT id, name, prospect_ids_json FROM campaigns ORDER BY created_at DESC")
+        camps = await query_db("SELECT id, name, prospect_ids_json FROM campaigns WHERE status != 'failed' ORDER BY created_at DESC")
         sent_by = {r["campaign_id"]: r["n"] for r in await query_db(
             "SELECT campaign_id, COUNT(*) AS n FROM outbox WHERE status = 'sent' AND date(sent_at, ?) >= ? "
             "GROUP BY campaign_id", (shift, start))}
         reply_by = {r["campaign_id"]: r["n"] for r in await query_db(
             "SELECT campaign_id, COUNT(*) AS n FROM conversations WHERE date(created_at, ?) >= ? "
             "GROUP BY campaign_id", (shift, start))}
-        by_campaign = []
+        # Campaigns written for the same kind of business (one name) are one row.
+        merged: dict[str, dict] = {}
         for c in camps:
             try:
                 people = len(json.loads(c.get("prospect_ids_json") or "[]"))
             except (TypeError, ValueError):
                 people = 0
-            by_campaign.append({"id": c["id"], "name": c.get("name") or "Untitled campaign", "people": people,
-                                "sent": sent_by.get(c["id"], 0), "replies": reply_by.get(c["id"], 0)})
+            name = c.get("name") or "Untitled campaign"
+            row = merged.setdefault(name, {"id": c["id"], "name": name, "people": 0, "sent": 0, "replies": 0})
+            row["people"] += people
+            row["sent"] += sent_by.get(c["id"], 0)
+            row["replies"] += reply_by.get(c["id"], 0)
+        by_campaign = list(merged.values())
         boxes = await query_db("SELECT id, address FROM mailboxes ORDER BY created_at")
         box_sent = {r["mailbox_id"]: r["n"] for r in await query_db(
             "SELECT mailbox_id, COUNT(*) AS n FROM outbox WHERE status = 'sent' AND date(sent_at, ?) >= ? "

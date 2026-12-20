@@ -4,6 +4,7 @@ import { h, raw, safeHref } from '../dom.js';
 import { countryCode } from '../format.js';
 import { views } from '../router.js';
 import { phoneLinks } from './leads.js';
+import { writeDraft } from './draftbtn.js';
 
 const EMAIL_STATUS = { verified: 'Email checked: valid', valid: 'Email checked: valid', catch_all: 'Email accepts anything',
   'catch-all': 'Email accepts anything', risky: 'Email may bounce', invalid: 'Email does not exist', guess: 'Email is a guess, not checked' };
@@ -25,10 +26,13 @@ function signalRow(o) {
     href ? raw(h` <a class="small" href="${href}" target="_blank" rel="noopener noreferrer">evidence</a>`) : ''}</li>`);
 }
 
+const WRITABLE = new Set(['verified', 'risky']);
+
 function person(p) {
   const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || p.email || 'Unnamed';
   return raw(h`<li class="row"><b>${name}</b>${p.title ? raw(h` <span class="mute">${p.title}</span>`) : ''}
-<div class="small">${p.email || ''}${p.email ? raw(h` <span class="mute">${EMAIL_STATUS[p.email_status] || p.email_status || ''}</span>`) : ''}</div></li>`);
+<div class="small">${p.email || ''}${p.email ? raw(h` <span class="mute">${EMAIL_STATUS[p.email_status] || p.email_status || ''}</span>`) : ''}</div>
+${p.email && p.status === 'new' && WRITABLE.has(p.email_status) ? raw(h`<div class="actions"><button class="btn" data-draft="${p.company_id}" data-person="${p.id}">Write a draft to ${p.first_name || 'them'}</button></div>`) : ''}</li>`);
 }
 
 export function renderLead(company, profile, contacts) {
@@ -62,6 +66,7 @@ export async function mountLead(el, { id }) {
   if (!profile) { el.innerHTML = '<div class="error"><p>Could not load this business.</p><p><a href="#leads">Back to leads</a></p></div>'; return; }
   const company = Array.isArray(rows) ? rows.find((r) => r.id === id) : null;
   el.innerHTML = renderLead(company, profile, contacts || []);
+  el.onclick = (e) => { const b = e.target.closest('[data-draft]'); if (b) writeDraft(b); };
 }
 
 views.lead = mountLead;

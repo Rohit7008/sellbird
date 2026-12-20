@@ -10,6 +10,7 @@ The key travels only in the ``x-goog-api-key`` header, never in a URL, and is
 never logged.
 """
 
+import asyncio
 import logging
 import time
 
@@ -38,6 +39,10 @@ def _json(response: httpx.Response) -> dict:
     except ValueError:
         return {}
     return body if isinstance(body, dict) else {}
+
+
+OVERLOAD_RETRIES = 3
+OVERLOAD_WAIT = 2.0   # seconds; waits 2, 8, 18 between tries
 
 
 class GeminiTransport:
@@ -88,12 +93,17 @@ class GeminiTransport:
         payload: dict = {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}
         if expect_json:
             payload["generationConfig"] = {"responseMimeType": "application/json"}
-        try:
-            response = await self._request(
-                "POST", f"models/{self.model}:generateContent", timeout=timeout, json=payload)
-        except httpx.HTTPError as e:
-            logger.warning(f"Gemini call failed ({agent}/{task}): {type(e).__name__}")
-            return ""
+        for attempt in range(OVERLOAD_RETRIES + 1):
+            try:
+                response = await self._request(
+                    "POST", f"models/{self.model}:generateContent", timeout=timeout, json=payload)
+            except httpx.HTTPError as e:
+                logger.warning(f"Gemini call failed ({agent}/{task}): {type(e).__name__}")
+                return ""
+            # 503 is Google saying the model is busy right now; a short wait usually clears it.
+            if response.status_code != 503 or attempt == OVERLOAD_RETRIES:
+                break
+            await asyncio.sleep(OVERLOAD_WAIT * (attempt + 1) ** 2)
         if response.status_code != 200:
             self._note_failure(response)
             return ""

@@ -118,25 +118,64 @@ const HELP = h`<ul class="plain"><li class="row"><b>How it works</b><p>Scaleup f
 <li class="row"><b>Nothing is happening</b><p>Check Controls: sending may be paused, or it may be quiet hours. Check Markets: at least one place and one kind of business must be set.</p></li>
 <li class="row"><b>Addresses stay unchecked</b><p>Add a Reoon key under Sending and keys. Without one, guessed addresses are never emailed.</p></li></ul>`;
 
+// Settings are grouped by what you are doing. Markets and Tutorial are listed too, so phones (where
+// they sit under More) can reach them.
+export const GROUPS = [
+  ['Your business', ['company', 'never-email', 'mentions', 'social']],
+  ['Sending', ['keys', 'controls', 'inboxes', 'texting']],
+  ['Insight', ['usage', 'activity']],
+  ['App', ['appearance', 'help']],
+];
+const LINKS = [
+  { id: 'markets', label: 'Markets', hint: 'Where to look and what kind of business to find.', href: '#markets', group: 'Your business' },
+  { id: 'tutorial', label: 'Tutorial', hint: 'A two-minute tour of the app, on the real screens.', href: '#tutorial', group: 'App' },
+];
+
+const cardOf = (x, href) => raw(h`<a class="card" href="${href}"><span class="ico" style="--ic:var(--i-${x.id});--c:var(--c-${x.id})" aria-hidden="true"></span>
+<span class="tx"><b>${x.label}</b><span class="mute small">${x.hint}</span></span></a>`);
+
+function overviewHtml(data) {
+  const l = (data && data.limits) || null;
+  if (!l) return '';
+  const q = l.quiet_hours;
+  const tile = (mark, label, value, sub, href) => raw(h`<a class="ov ${mark}" href="${href}"><span class="mute small">${label}</span><b>${value}</b><span class="mute small">${sub}</span></a>`);
+  return h`<div class="overview">${tile(l.paused ? 'mark-co' : 'mark-vi', 'Sending', l.paused ? 'Paused' : 'On', l.paused || 'Emails go out inside your limits', '#settings/controls')}
+${tile('mark-am', 'Daily limit', plural(l.max_daily_sends || 0, 'email', 'emails'), 'a day, at most', '#settings/controls')}
+${tile('mark-vi', 'Quiet hours', q ? `${q.start} to ${q.end}` : 'None', q ? q.timezone : 'Sends at any hour', '#settings/controls')}
+${tile(l.mode === 'autopilot' ? 'mark-co' : 'mark-vi', 'Approval', l.mode === 'autopilot' ? 'Autopilot' : 'You approve', l.mode === 'autopilot' ? 'Emails send on their own' : 'Every email waits for you', '#settings/controls')}</div>`;
+}
+
+export function indexHtml(data) {
+  return h`<header><h1>Settings</h1><p>Everything that decides how Scaleup works for you.</p></header>
+${raw(overviewHtml(data))}
+${GROUPS.map(([title, ids]) => raw(h`<section class="sgroup"><h2>${title}</h2><div class="cards">
+${ids.map((id) => cardOf(SECTIONS.find((s) => s.id === id), `#settings/${id}`))}
+${LINKS.filter((l) => l.group === title).map((l) => cardOf(l, l.href))}</div></section>`))}`;
+}
+
+function subnavHtml(active) {
+  return h`<nav class="subnav" aria-label="Settings">${GROUPS.map(([title, ids]) => raw(h`<h4>${title}</h4>
+${ids.map((id) => raw(h`<a href="#settings/${id}"${id === active ? raw(' aria-current="page"') : ''}>${SECTIONS.find((s) => s.id === id).label}</a>`))}`))}</nav>`;
+}
+
 export function renderSettings(section, data) {
   const s = SECTIONS.find((x) => x.id === section);
-  if (!s) {
-    return h`<header><h1>Settings</h1></header><ul class="plain">${SECTIONS.map((x) =>
-      raw(h`<li class="row"><a href="#settings/${x.id}"><b>${x.label}</b></a><div class="mute small">${x.hint}</div></li>`))}</ul>`;
-  }
-  const head = h`<p><a href="#settings">Settings</a></p><header><h1>${s.label}</h1><p>${s.hint}</p></header>`;
+  if (!s) return indexHtml(data);
+  const head = h`<p class="crumb"><a href="#settings">Settings</a></p><header><h1>${s.label}</h1><p>${s.hint}</p></header>`;
+  const wrap = (inner) => h`<div class="settings">${raw(subnavHtml(section))}<div class="pane">${raw(inner)}</div></div>`;
   if (CLASSIC[section]) {
-    return head + h`<p class="empty">This screen has not moved to the new design yet. <a href="/classic#${CLASSIC[section]}">Open it in the classic view</a>.</p>`;
+    return wrap(head + h`<p class="empty">This screen has not moved to the new design yet. <a href="/classic#${CLASSIC[section]}">Open it in the classic view</a>.</p>`);
   }
   const body = {
-    company: () => companyHtml(data.company), keys: () => keysHtml(data.settings), controls: () => controlsHtml(data.limits || {}),
+    company: () => h`<div class="formgrid">${companyHtml(data.company)}</div>`, keys: () => keysHtml(data.settings), controls: () => controlsHtml(data.limits || {}),
     usage: () => usageHtml(data.usage), activity: () => activityHtml(data.activity), 'never-email': () => neverHtml(data.suppressions),
     help: () => HELP, appearance: () => appearanceHtml(data.theme),
   }[section];
-  return head + h`${raw([].concat(body()).map((x) => (x && x.html) || x).join(''))}`;
+  return wrap(head + h`${raw([].concat(body()).map((x) => (x && x.html) || x).join(''))}`);
 }
 
 const LOADERS = {
+  index: async () => ({ limits: await api('/api/limits') }),
   company: async () => ({ company: await api('/api/company') }),
   keys: async () => ({ settings: await api('/api/settings') }),
   controls: async () => ({ limits: await api('/api/limits') }),
@@ -175,7 +214,7 @@ async function act(b, el, section) {
 }
 
 export async function mountSettings(el, { id } = {}) {
-  const load = LOADERS[id];
+  const load = LOADERS[id || 'index'];
   const data = load ? await load() : {};
   el.innerHTML = renderSettings(id || '', data);
   el.onclick = async (e) => {

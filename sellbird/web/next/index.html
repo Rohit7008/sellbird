@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#5e17eb">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Scaleup</title>
   <link rel="icon" href="/static/next/logo/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/next/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,8 +29,14 @@
     <aside class="menu" id="nav" aria-label="Main">
       <a class="brand" href="#today"><img src="/static/next/logo/mark.svg" alt=""><span>Scaleup</span></a>
     </aside>
-    <a class="phone-top" href="#today"><img src="/static/next/logo/mark.svg" alt="" width="20" height="19"><span>Scaleup</span></a>
-    <main class="view" id="view" tabindex="-1"></main>
+    <div class="main">
+      <header class="topbar">
+        <a class="tb-brand" href="#today"><img src="/static/next/logo/mark.svg" alt="" width="22" height="21"><span>Scaleup</span></a>
+        <a class="tb-tour" href="#tutorial">Tutorial</a>
+        <span class="pill" id="tb-status"><i></i><span>Agent stopped</span></span>
+      </header>
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Main"></nav>
 </body>

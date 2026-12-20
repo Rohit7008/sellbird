@@ -2,6 +2,7 @@
 import { api } from '../api.js';
 import { h, raw } from '../dom.js';
 import { views } from '../router.js';
+import { mountAnalytics } from './analytics.js';
 
 // The server names old screens in its "tab" field; each has a new home.
 export const TAB_HASH = {
@@ -46,9 +47,12 @@ export function renderToday(data, error) {
 export async function mountToday(el) {
   const [today, company] = await Promise.all([api('/api/today'), api('/api/company')]);
   const name = company && company.persona ? company.persona.name : '';
+  el.classList.add('today');
   el.innerHTML = renderToday(today && { ...today, name, hour: new Date().getHours() }, 'Could not load Today. Check that Scaleup is running.');
   const retry = el.querySelector('[data-action="retry"]');
-  if (retry) retry.addEventListener('click', () => mountToday(el));
+  if (retry) { retry.addEventListener('click', () => mountToday(el)); return; }
+  el.insertAdjacentHTML('beforeend', '<section id="analytics" class="analytics" aria-label="Analytics"></section>');
+  await mountAnalytics(el.querySelector('#analytics'));
 }
 
 views.today = mountToday;

@@ -1,7 +1,7 @@
 // Hash router. Each view module registers itself: views.today = mountToday.
 
 export const views = {};
-export const ROUTES = ['today', 'leads', 'lead', 'drafts', 'draft', 'chats', 'markets', 'settings', 'more'];
+export const ROUTES = ['today', 'leads', 'lead', 'drafts', 'draft', 'chats', 'markets', 'settings', 'tutorial', 'more'];
 
 export function parseHash(hash) {
   const [name, ...rest] = String(hash || '').replace(/^#/, '').split('/');
@@ -22,7 +22,7 @@ export function startRouter(el) {
   const show = () => {
     const { name, params } = current();
     const view = views[name] || views.today;
-    el.innerHTML = '';
+    el.innerHTML = ''; el.className = 'view';
     el.onclick = null; el.onchange = null; el.oninput = null;   // drop the last page's handlers
     onChange(name);
     if (view) view(el, params);

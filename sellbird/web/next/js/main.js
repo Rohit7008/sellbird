@@ -4,6 +4,7 @@ import { qs } from './dom.js';
 import { renderNav, renderTabs, statusLine } from './nav.js';
 import { onRoute, startRouter, current } from './router.js';
 import './views/all.js';
+import { autoStartTour } from './tutorial.js';
 
 const THEME_KEY = 'scaleup-theme';
 
@@ -26,8 +27,11 @@ onLocked((status, message) => {
 const state = { counts: {}, status: { line: '' } };
 
 function paintMenu(active = current().name) {
-  qs('#nav').innerHTML = renderNav(state.counts, active, state.status);
+  qs('#nav').innerHTML = renderNav(state.counts, active);
   qs('#tabs').innerHTML = renderTabs(state.counts, active);
+  const pill = qs('#tb-status');
+  pill.className = `pill ${state.status.running ? (state.status.line.includes('paused') ? 'warn' : 'on') : ''}`;
+  qs('span', pill).textContent = state.status.line || 'Agent stopped.';
 }
 
 async function refreshCounts() {
@@ -51,4 +55,5 @@ applyTheme();
 onRoute((name) => paintMenu(name));
 startRouter(qs('#view'));
 refreshCounts();
+setTimeout(autoStartTour, 1200);
 setInterval(() => { if (document.visibilityState === 'visible') refreshCounts(); }, 60000);

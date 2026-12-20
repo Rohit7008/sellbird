@@ -4,7 +4,7 @@ import { h, raw } from './dom.js';
 const NUM = new Intl.NumberFormat('en');
 const SECTIONS = [
   ['today', 'Today'], ['leads', 'Leads'], ['drafts', 'Drafts'], ['chats', 'Chats'],
-  ['markets', 'Markets'], ['settings', 'Settings'],
+  ['markets', 'Markets'], ['settings', 'Settings'], ['tutorial', 'Tutorial'],
 ];
 // Pages that live under a section keep that section highlighted.
 const PARENT = { lead: 'leads', draft: 'drafts' };
@@ -20,16 +20,15 @@ function count(key, counts) {
 
 const cur = (key, active) => ((PARENT[active] || active) === key ? raw(' aria-current="page"') : '');
 
-export function renderNav(counts, active, status) {
+export function renderNav(counts, active) {
   const links = SECTIONS.map(([key, label]) =>
     h`<a href="#${key}"${cur(key, active)}>${label}${count(key, counts)}</a>`);
   return h`<a class="brand" href="#today"><img src="/static/next/logo/mark.svg" alt=""><span>Scaleup</span></a>
-<nav>${raw(links.join(''))}</nav>
-<div class="status">${status && status.line ? raw(h`<b>${status.line}</b>`) : ''}</div>`;
+<nav>${raw(links.join(''))}</nav>`;
 }
 
 const TABS = [['today', 'Today'], ['leads', 'Leads'], ['drafts', 'Drafts'], ['chats', 'Chats'], ['more', 'More']];
-const IN_MORE = new Set(['more', 'markets', 'settings']);
+const IN_MORE = new Set(['more', 'markets', 'settings', 'tutorial']);
 
 export function renderTabs(counts, active) {
   const section = IN_MORE.has(active) ? 'more' : (PARENT[active] || active);

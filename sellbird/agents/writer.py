@@ -243,30 +243,8 @@ class Writer:
         """Create email campaigns for prospects that need outreach."""
         logger.info("Writer: Crafting email campaigns...")
 
-        # Load foundational skills for this agent
-        self.skills = self.brain.load_skills_for_agent("writer")
-        # The offer can change in the dashboard while Scaleup runs: use the
-        # one saved now, not the one read at startup. A hosted workspace's
-        # config comes from its own store, never a file, so it's left alone.
-        from sellbird.workspace_home import current_home
-        if not current_home().hosted:
-            try:
-                from sellbird.config import load_config
-                self.config.product.offer = load_config().product.offer
-            except Exception:
-                pass
-        try:
-            self.email_rules = load_email_rules(self.config)
-        except EmailRulesError as e:
-            # The operator replaced the built-in shape on purpose: drafting in
-            # it anyway would put emails they didn't want in the outbox.
-            logger.warning(
-                f"Writer: your email rules (writer.email_rules) can't be used: {e}. "
-                "Writing nothing until that's fixed.")
-            await self.state.set_setting(EMAIL_RULES_PROBLEM_KEY, str(e))
+        if not await self._prepare():
             return
-        if await self.state.get_setting(EMAIL_RULES_PROBLEM_KEY):
-            await self.state.delete_setting(EMAIL_RULES_PROBLEM_KEY)
 
         # Get prospects that haven't been contacted yet
         new_prospects = await self.state.get_prospects_by_status("new")
@@ -393,6 +371,69 @@ class Writer:
                 f"{len(sequence)} emails for {len(prospects)} prospects."
             )
 
+    async def _prepare(self) -> bool:
+        """Load skills, the saved offer and the email rules. False when the
+        rules can't be used (nothing should be written then)."""
+        # Load foundational skills for this agent
+        self.skills = self.brain.load_skills_for_agent("writer")
+        # The offer can change in the dashboard while Scaleup runs: use the
+        # one saved now, not the one read at startup. A hosted workspace's
+        # config comes from its own store, never a file, so it's left alone.
+        from sellbird.workspace_home import current_home
+        if not current_home().hosted:
+            try:
+                from sellbird.config import load_config
+                self.config.product.offer = load_config().product.offer
+            except Exception:
+                pass
+        try:
+            self.email_rules = load_email_rules(self.config)
+        except EmailRulesError as e:
+            # The operator replaced the built-in shape on purpose: drafting in
+            # it anyway would put emails they didn't want in the outbox.
+            logger.warning(
+                f"Writer: your email rules (writer.email_rules) can't be used: {e}. "
+                "Writing nothing until that's fixed.")
+            await self.state.set_setting(EMAIL_RULES_PROBLEM_KEY, str(e))
+            return False
+        if await self.state.get_setting(EMAIL_RULES_PROBLEM_KEY):
+            await self.state.delete_setting(EMAIL_RULES_PROBLEM_KEY)
+        return True
+
+    async def write_for(self, prospect) -> dict:
+        """Write the first email for one chosen person now (the Write a draft
+        button). It waits in the outbox for approval like any other draft, and
+        the same checks as the heartbeat apply to who may be written to."""
+        def no(message: str) -> dict:
+            return {"success": False, "message": message}
+        if not await self._prepare():
+            return no("Your email rules can't be used. Fix them in Settings, then try again.")
+        if not prospect.email or (prospect.email_status or "guess") not in WRITABLE_EMAIL_STATUSES:
+            return no("Their email address has not been checked, so nothing is written for it.")
+        if prospect.status != "new":
+            return no("Someone already wrote to this person.")
+        if await self.state.is_suppressed(prospect.email):
+            return no("This address is on your never-email list.")
+        if await self.state.colleague_who_replied(prospect.id):
+            return no("Someone at this company already replied.")
+        self._no_reply = False
+        sequence = await self._write_sequence([prospect])
+        if not sequence:
+            return no(getattr(self.brain, "paused_reason", "") or "The AI did not answer. Try again in a minute.")
+        campaign_id = await self.state.add_campaign(Campaign(
+            id="", name=next(iter(self._group_prospects([prospect]))), channel="email", sequence=sequence,
+            prospect_ids=[prospect.id], status="draft"))
+        await self.state.queue_prospect_if_unsent(prospect.id)
+        item_ids = await self._personalize_first_emails(campaign_id, [prospect]) if self.is_native else []
+        await self.state.log_action(action_type="write_campaign", agent="writer", details={
+            "campaign_id": campaign_id, "campaign_name": next(iter(self._group_prospects([prospect]))), "prospect_count": 1, "steps": len(sequence)})
+        if self.is_native and not item_ids:
+            # Nothing was staged: undo the attempt so the person can be tried again.
+            await self.state.update_campaign(campaign_id, status="failed")
+            await self.state.update_prospect_status(prospect.id, "new")
+            return no("The AI wrote a draft, but it did not pass your email rules. Try again.")
+        return {"success": True, "campaign_id": campaign_id, "outbox_id": item_ids[0] if item_ids else ""}
+
     def _min_write_score(self) -> int:
         """channels.email.min_write_score, or 0 when the config has none."""
         email = getattr(getattr(self.config, "channels", None), "email", None)
@@ -473,7 +514,7 @@ class Writer:
                 f"{MAX_WRITE_ATTEMPTS} unusable drafts; marked write_failed."
             )
 
-    async def _personalize_first_emails(self, campaign_id: str, prospects: list):
+    async def _personalize_first_emails(self, campaign_id: str, prospects: list) -> list[str]:
         """Draft a grounded, per-prospect email 1 and stage it in the outbox.
 
         The outbox unique index means the sender's later template staging
@@ -506,6 +547,7 @@ class Writer:
         )
 
         drafted = 0
+        item_ids: list[str] = []
         for (prospect, _), draft in zip(pending, polished):
             draft = await self._keep_to_rules(draft, step=1, names=_names(prospect))
             if draft is None:
@@ -524,12 +566,14 @@ class Writer:
             )
             if item_id:
                 drafted += 1
+                item_ids.append(item_id)
 
         if drafted:
             logger.info(
                 f"Writer: drafted {drafted} personalized first email(s) "
                 f"({'awaiting approval' if require_approval else 'approved'})."
             )
+        return item_ids
 
     async def _startup(self, company_id) -> list[str] | None:
         """Fact lines when the company is a startup (YC, another accelerator,

@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { h, raw } from '../dom.js';
 import { countryCode, plural } from '../format.js';
 import { views } from '../router.js';
+import { writeDraft } from './draftbtn.js';
 
 export const PAGE_SIZE = 50;
 export const NO_FILTER = Object.freeze({ country: '', hasPhone: false, hasWebsite: false, q: '' });
@@ -34,7 +35,9 @@ function countryButtons(rows, active) {
 
 function nextStep(r) {
   const call = phoneLinks(r.phone);
-  if (r.contact_count > 0) return raw(h`<a class="btn" href="#lead/${r.id}">Open</a>`);
+  if (r.contact_count > 0) {
+    return raw(h`<div class="actions"><button class="btn" data-draft="${r.id}">Write draft</button><a class="btn btn-quiet" href="#lead/${r.id}">Open</a></div>`);
+  }
   return call ? raw(call) : raw(h`<span class="mute small">${r.register_status || ''}</span>`);
 }
 
@@ -80,6 +83,7 @@ export async function mountLeads(el) {
   el.onclick = (e) => {
     const t = e.target.closest('button');
     if (!t) return;
+    if (t.dataset.draft) { writeDraft(t); return; }
     if (t.dataset.country !== undefined) { f = { ...f, country: t.dataset.country }; page = 0; }
     else if (t.dataset.toggle) { f = { ...f, [t.dataset.toggle]: !f[t.dataset.toggle] }; page = 0; }
     else if (t.dataset.page !== undefined) { page = Number(t.dataset.page); }

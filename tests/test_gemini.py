@@ -96,10 +96,21 @@ async def test_bad_key_pauses_with_clear_reason(status, body):
 
 
 @pytest.mark.asyncio
-async def test_server_errors_return_empty_without_pausing():
-    t, _ = transport(lambda r: httpx.Response(503, json={"error": {"message": "high demand"}}))
+async def test_server_errors_return_empty_without_pausing(monkeypatch):
+    monkeypatch.setattr("sellbird.gemini.OVERLOAD_WAIT", 0)
+    t, calls = transport(lambda r: httpx.Response(503, json={"error": {"message": "high demand"}}))
     assert await ask(t) == ""
     assert t.paused_reason == ""
+    assert len(calls) == 4   # one try and three retries
+
+
+@pytest.mark.asyncio
+async def test_a_busy_model_is_retried_until_it_answers(monkeypatch):
+    monkeypatch.setattr("sellbird.gemini.OVERLOAD_WAIT", 0)
+    answers = iter([503, 503, 200])
+    t, calls = transport(lambda r: httpx.Response(next(answers), json=OK))
+    assert await ask(t) == "hi"
+    assert len(calls) == 3
 
 
 @pytest.mark.asyncio

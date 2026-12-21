@@ -41,3 +41,10 @@ export function statusLine(agent, limits) {
   if (limits && limits.paused) parts.push('Sending is paused.');
   return parts.join(' ');
 }
+
+/** The same status in two words, for the phone header. */
+export function statusShort(agent, limits) {
+  const parts = [agent && agent.running ? 'Running' : 'Stopped'];
+  if (limits && limits.paused) parts.push('Paused');
+  return parts.join(' · ');
+}

@@ -1,7 +1,7 @@
 // Boot: theme, lock screen, menu counts, router.
 import { api, onLocked } from './api.js';
 import { qs } from './dom.js';
-import { renderNav, renderTabs, statusLine } from './nav.js';
+import { renderNav, renderTabs, statusLine, statusShort } from './nav.js';
 import { onRoute, startRouter, current } from './router.js';
 import './views/all.js';
 import { autoStartTour } from './tutorial.js';
@@ -32,6 +32,8 @@ function paintMenu(active = current().name) {
   const pill = qs('#tb-status');
   pill.className = `pill ${state.status.running ? (state.status.line.includes('paused') ? 'warn' : 'on') : ''}`;
   qs('span', pill).textContent = state.status.line || 'Agent stopped.';
+  qs('b', pill).textContent = state.status.short || 'Stopped';
+  pill.title = state.status.line || 'Agent stopped.';
 }
 
 async function refreshCounts() {
@@ -42,7 +44,7 @@ async function refreshCounts() {
     drafts: st.outbox_pending,
     chats: st.needs_human,
   };
-  state.status = { running: !!(agent && agent.running), line: statusLine(agent, limits) };
+  state.status = { running: !!(agent && agent.running), line: statusLine(agent, limits), short: statusShort(agent, limits) };
   paintMenu();
 }
 

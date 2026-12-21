@@ -64,7 +64,7 @@ export function renderLeads(rows, f, page) {
   const bar = h`<div class="filters">${countryButtons(rows, f.country)}
 <button class="chip" data-toggle="hasPhone" aria-pressed="${f.hasPhone}">Has phone</button>
 <button class="chip" data-toggle="hasWebsite" aria-pressed="${f.hasWebsite}">Has website</button>
-<input type="search" data-search placeholder="Search name, website or city" value="${f.q}" style="max-width:260px"></div>`;
+<input type="search" data-search placeholder="Search name, website or city" value="${f.q}" class="search"></div>`;
   if (!shown.length) return head + bar + '<p class="empty">No businesses match these filters.</p>';
   const body = shown.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE).map(rowHtml);
   const pager = pages > 1 ? h`<div class="pager"><button class="chip" data-page="${p - 1}" ${p === 0 ? raw('disabled') : ''}>Previous</button>

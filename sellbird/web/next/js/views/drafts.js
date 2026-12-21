@@ -16,7 +16,7 @@ function sendTime(iso) {
 
 function pausedBanner(paused) {
   if (!paused) return '';
-  return raw(h`<div class="item mark-co"><div><h3>Sending is paused. Approved emails wait until you resume.</h3></div>
+  return raw(h`<div class="item mark-co paused-note"><div><h3>Sending is paused</h3><p class="mute">Approved emails wait until you resume.</p></div>
 <button class="btn" data-action="resume">Resume sending</button></div>`);
 }
 
@@ -31,7 +31,7 @@ export function renderDrafts(outbox) {
   const total = (outbox && outbox.pending_total) || pending.length;
   const head = h`<header><h1>Drafts</h1><p>${plural(total, 'draft', 'drafts')} waiting for your okay.</p></header>${pausedBanner(outbox && outbox.paused)}`;
   if (!pending.length) return head + '<p class="empty">No drafts waiting. New ones appear here after the agent writes them.</p>';
-  return head + h`<p><button class="btn btn-ink" data-action="approve-all">Approve all ${total}</button>
+  return head + h`<p class="bulk"><button class="btn btn-ink" data-action="approve-all">Approve all ${total}</button>
 <button class="btn btn-quiet" data-action="reject-all">Reject all ${total}</button></p>
 <ul class="plain">${pending.map(queueRow)}</ul>`;
 }

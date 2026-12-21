@@ -6,35 +6,36 @@
 
 :root {
   --am: #ffbd59;   /* positive / info, never text on white */
-  --vi: #5e17eb;   /* actions and selection */
+  --vi: #ffbd59;   /* brand yellow: action fills and selection */
+  --vi-ink: #8a5a00; /* yellow-family text, outlines and borders on light (5.9:1 on white) */
   --co: #ff5757;   /* needs you now */
   --ink: #000;
   --paper: #fff;
   --line: #e3e3e3;
   --mute: #5c5c5c;
-  --on-accent: #fff;
+  --on-accent: #000;
   --f-head: 'Chakra Petch', 'Noto Sans', sans-serif;
   --f-body: 'Figtree', 'Noto Sans', sans-serif;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
   --chamfer: 7px;
   --menu-w: 236px;
-  --bg: #f5f4f9;        /* the app canvas; cards sit on it */
+  --bg: #f7f6f2;        /* the app canvas; cards sit on it */
   --card: #fff;
-  --tint: color-mix(in srgb, var(--vi) 9%, transparent);
+  --tint: color-mix(in srgb, var(--vi) 22%, transparent);
   --radius: 12px;
-  --shadow: 0 1px 2px rgba(20, 12, 50, .05), 0 4px 14px rgba(20, 12, 50, .05);
+  --shadow: 0 1px 2px rgba(30, 24, 10, .05), 0 4px 14px rgba(30, 24, 10, .05);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ink: #f4f2fa; --paper: #0d0c10; --line: #2a2830; --mute: #a3a0ad; --vi: #8a5cff;
-    --bg: #09080c; --card: #15131b; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
+    --ink: #f5f4f0; --paper: #0e0d0b; --line: #2c2a25; --mute: #a8a59c; --vi-ink: #ffbd59;
+    --bg: #0a0908; --card: #171512; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --ink: #f4f2fa; --paper: #0d0c10; --line: #2a2830; --mute: #a3a0ad; --vi: #8a5cff;
-  --bg: #09080c; --card: #15131b; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
+  --ink: #f5f4f0; --paper: #0e0d0b; --line: #2c2a25; --mute: #a8a59c; --vi-ink: #ffbd59;
+  --bg: #0a0908; --card: #171512; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
   color-scheme: dark;
 }

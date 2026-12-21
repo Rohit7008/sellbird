@@ -15,6 +15,9 @@ class Message(BaseModel):
     sender: str  # "prospect" is them; anything else ("sellbird", or "harvey" from before the rename) is us
     content: str
     timestamp: datetime = Field(default_factory=_utcnow)
+    # Set on replies we received; older stored messages don't have them.
+    subject: str = ""
+    from_email: str = ""
 
 
 # Sales stages: tracks where the deal is in the pipeline

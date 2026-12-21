@@ -2931,6 +2931,16 @@ async def outbox_approve_all():
         return JSONResponse({"success": False, "message": str(e)}, status_code=500)
 
 
+@app.post("/api/outbox/reject-all")
+async def outbox_reject_all():
+    try:
+        state = _state()
+        await state.init_db()
+        return {"success": True, "rejected": await state.reject_all_pending_outbox()}
+    except Exception as e:
+        return JSONResponse({"success": False, "message": str(e)}, status_code=500)
+
+
 @app.post("/api/outbox/{item_id}/approve")
 async def outbox_approve(item_id: str):
     try:

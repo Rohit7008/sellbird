@@ -31,7 +31,8 @@ export function renderDrafts(outbox) {
   const total = (outbox && outbox.pending_total) || pending.length;
   const head = h`<header><h1>Drafts</h1><p>${plural(total, 'draft', 'drafts')} waiting for your okay.</p></header>${pausedBanner(outbox && outbox.paused)}`;
   if (!pending.length) return head + '<p class="empty">No drafts waiting. New ones appear here after the agent writes them.</p>';
-  return head + h`<p><button class="btn btn-ink" data-action="approve-all">Approve all ${total}</button></p>
+  return head + h`<p><button class="btn btn-ink" data-action="approve-all">Approve all ${total}</button>
+<button class="btn btn-quiet" data-action="reject-all">Reject all ${total}</button></p>
 <ul class="plain">${pending.map(queueRow)}</ul>`;
 }
 
@@ -80,10 +81,14 @@ function editForm(it) {
 async function onQueueClick(e, el) {
   const a = e.target.closest('[data-action]');
   if (!a) return;
+  const act = a.dataset.action;
+  if (act === 'reject-all' && !confirm('Reject every draft waiting here? None of them will be sent.')) return;
   a.disabled = true;
-  const r = a.dataset.action === 'approve-all' ? await post('/api/outbox/approve-all')
-    : a.dataset.action === 'resume' ? await post('/api/sending/resume') : null;
-  toast(r && r.success !== false ? (a.dataset.action === 'resume' ? 'Sending resumed' : 'All approved') : ((r && r.message) || 'That did not work. Try again.'));
+  const r = act === 'approve-all' ? await post('/api/outbox/approve-all')
+    : act === 'reject-all' ? await post('/api/outbox/reject-all')
+    : act === 'resume' ? await post('/api/sending/resume') : null;
+  const done = { 'resume': 'Sending resumed', 'approve-all': 'All approved', 'reject-all': `${plural((r && r.rejected) || 0, 'draft', 'drafts')} rejected` };
+  toast(r && r.success !== false ? done[act] : ((r && r.message) || 'That did not work. Try again.'));
   mountDrafts(el);
 }
 

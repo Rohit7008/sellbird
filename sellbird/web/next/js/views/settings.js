@@ -18,8 +18,8 @@ export const SECTIONS = [
   { id: 'help', label: 'Help', hint: 'How Scaleup works and fixes for common problems.' },
   { id: 'appearance', label: 'Appearance', hint: 'Follow your device, or always light or dark.' },
 ];
-// Screens still served by the classic app until they are rebuilt here.
-const CLASSIC = { inboxes: 'inboxes', mentions: 'mentions', social: 'social', texting: 'texting' };
+// Screens with their own module: each exports mount(el) and draws into the pane it is given.
+const SCREENS = { inboxes: './inboxes.js', mentions: './mentions.js', social: './social.js', texting: './texting.js' };
 
 const COMPANY_FORMS = [
   { section: 'product', title: 'What you sell', fields: [['name', 'Product or service'], ['pricing', 'Pricing'],
@@ -163,9 +163,7 @@ export function renderSettings(section, data) {
   if (!s) return indexHtml(data);
   const head = h`<p class="crumb"><a href="#settings">Settings</a></p><header><h1>${s.label}</h1><p>${s.hint}</p></header>`;
   const wrap = (inner) => h`<div class="settings">${raw(subnavHtml(section))}<div class="pane">${raw(inner)}</div></div>`;
-  if (CLASSIC[section]) {
-    return wrap(head + h`<p class="empty">This screen has not moved to the new design yet. <a href="/classic#${CLASSIC[section]}">Open it in the classic view</a>.</p>`);
-  }
+  if (SCREENS[section]) return wrap(head + '<div id="screen"><p class="empty">Loading…</p></div>');
   const body = {
     company: () => h`<div class="formgrid">${companyHtml(data.company)}</div>`, keys: () => keysHtml(data.settings), controls: () => controlsHtml(data.limits || {}),
     usage: () => usageHtml(data.usage), activity: () => activityHtml(data.activity), 'never-email': () => neverHtml(data.suppressions),
@@ -214,6 +212,12 @@ async function act(b, el, section) {
 }
 
 export async function mountSettings(el, { id } = {}) {
+  if (SCREENS[id]) {
+    el.innerHTML = renderSettings(id, {});
+    const pane = el.querySelector('#screen');
+    try { (await import(SCREENS[id])).mount(pane); } catch { pane.innerHTML = '<p class="empty">Could not load this screen. Reload the page to try again.</p>'; }
+    return;
+  }
   const load = LOADERS[id || 'index'];
   const data = load ? await load() : {};
   el.innerHTML = renderSettings(id || '', data);

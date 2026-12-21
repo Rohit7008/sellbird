@@ -433,6 +433,24 @@ def test_dashboard_approve_all_says_what_it_left(client):
     assert client.post("/api/outbox/approve-all").json() == {"success": True, "approved": 1, "held": 1}
 
 
+def test_dashboard_reject_all_only_touches_waiting_drafts(client):
+    import asyncio
+    import sqlite3
+    asyncio.run(StateManager(str(client.db_path)).init_db())
+    with sqlite3.connect(client.db_path) as db:
+        db.execute("INSERT INTO prospects (id, email, status) VALUES ('p1', 'a@x.test', 'replied')")
+        for oid, status in (("o1", "pending_review"), ("o2", "pending_review"), ("o3", "approved"), ("o4", "sent")):
+            db.execute("INSERT INTO outbox (id, prospect_id, kind, step, to_email, subject, body, status, "
+                       "send_at) VALUES (?, 'p1', 'reply', 1, 'a@x.test', 's', 'b', ?, "
+                       "'2026-10-20T09:00:00')", (oid, status))
+    db.close()
+    assert client.post("/api/outbox/reject-all").json() == {"success": True, "rejected": 2}
+    with sqlite3.connect(client.db_path) as db:
+        got = dict(db.execute("SELECT id, status FROM outbox").fetchall())
+    db.close()
+    assert got == {"o1": "rejected", "o2": "rejected", "o3": "approved", "o4": "sent"}
+
+
 # ── training on a website ──
 
 

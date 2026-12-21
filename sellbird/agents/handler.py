@@ -791,6 +791,7 @@ class Handler:
 
     async def _record_after_opt_out(
         self, prospect, reply_text: str, campaign_id: str = "", escalate: bool = False,
+        subject: str = "",
     ):
         """Keep a message from someone who opted out, and do nothing else.
 
@@ -812,7 +813,8 @@ class Handler:
             prospect_id=prospect.id,
             campaign_id=campaign_id,
             channel="email",
-            thread=[Message(sender="prospect", content=reply_text)],
+            thread=[Message(sender="prospect", content=reply_text,
+                            subject=subject, from_email=prospect.email or "")],
             intent="escalate" if escalate else "unsubscribe",
             stage="closed_lost",
             status="needs_human" if escalate else "closed",
@@ -866,7 +868,8 @@ class Handler:
         escalate = _escalates(keyword_text)
 
         if prospect.status == "opted_out":
-            await self._record_after_opt_out(prospect, reply_text, campaign_id, escalate)
+            await self._record_after_opt_out(prospect, reply_text, campaign_id, escalate,
+                                             subject=(reply_meta or {}).get("subject", ""))
             return
 
         # Update prospect status + stop-on-reply: a human answered, so every
@@ -921,7 +924,10 @@ class Handler:
                 intent=intent,
                 status="open",
             )
-        convo.thread.append(Message(sender="prospect", content=reply_text))
+        convo.thread.append(Message(
+            sender="prospect", content=reply_text,
+            subject=(reply_meta or {}).get("subject", ""), from_email=lead_email,
+        ))
         convo.intent = intent
         old_stage = convo.stage
         convo.stage = self._determine_stage(intent, convo.stage, reply_text)

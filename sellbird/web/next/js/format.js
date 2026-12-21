@@ -62,3 +62,11 @@ export function relTime(iso, now = new Date()) {
   if (s < 172800) return 'yesterday';
   return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
+
+// Exact date and time in the reader's own zone, e.g. "12 Mar 2026, 14:05".
+export function dateTime(iso) {
+  if (!iso) return '';
+  const t = new Date(String(iso).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? '' : 'Z'));
+  if (Number.isNaN(t.getTime())) return '';
+  return t.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}

@@ -7,9 +7,9 @@ h1 { font-size: 28px; font-weight: 700; }
 h2 { font-size: 22px; }
 h3 { font-size: 17px; }
 p { margin: 0; max-width: 68ch; }
-a { color: var(--vi); font-weight: 600; text-decoration: none; }
+a { color: var(--vi-ink); font-weight: 600; text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--vi); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--vi-ink); outline-offset: 2px; }
 .mute { color: var(--mute); }
 .small { font-size: 13px; }
 .num { font-family: var(--f-head); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -25,7 +25,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .btn:hover { filter: brightness(1.08); }
 .btn[disabled] { opacity: .55; cursor: progress; }
 .btn-ink { background: var(--ink); color: var(--paper); }
-.btn-quiet { background: none; color: var(--vi); padding: 9px 4px; clip-path: none; }
+.btn-quiet { background: none; color: var(--vi-ink); padding: 9px 4px; clip-path: none; }
 .btn-danger { background: var(--co); }
 
 .tag-cc { display: inline-block; font: 700 12px/1 var(--f-head); padding: 4px 6px; background: var(--ink); color: var(--paper);
@@ -33,7 +33,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Meaningful colour marks: a 3px left edge. */
 .mark-co, .mark-vi, .mark-am { border-left: 3px solid; padding-left: var(--s2); }
-.mark-co { border-color: var(--co); } .mark-vi { border-color: var(--vi); } .mark-am { border-color: var(--am); }
+.mark-co { border-color: var(--co); } .mark-vi { border-color: var(--vi-ink); } .mark-am { border-color: var(--am); }
 
 .row { padding: var(--s3) 0; border-top: 1px solid var(--line); }
 .row:first-child { border-top: 0; }
@@ -51,7 +51,7 @@ table.list td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertica
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
 input, textarea, select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); padding: 9px 10px; width: 100%; }
-input:focus, textarea:focus, select:focus { border-color: var(--vi); outline: none; }
+input:focus, textarea:focus, select:focus { border-color: var(--vi-ink); outline: none; }
 label { display: block; font-weight: 600; font-size: 13px; margin: var(--s3) 0 var(--s1); }
 
 .empty, .error { padding: var(--s6) 0; color: var(--mute); }

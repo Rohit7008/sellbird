@@ -10,7 +10,7 @@ const NUM = new Intl.NumberFormat('en');
 /** "+12%" / "-5%" against the period before, or '' when there is nothing to compare. */
 export function delta(total, previous) {
   if (previous === null || previous === undefined) return '';
-  if (!previous) return total ? 'new' : '';
+  if (!previous) return total ? 'up from 0' : '';
   const pct = Math.round(((total - previous) / previous) * 100);
   return `${pct > 0 ? '+' : ''}${pct}%`;
 }
@@ -20,7 +20,7 @@ export function bars(values, days, label) {
   const max = Math.max(1, ...values);
   const rects = values.map((v, i) => {
     const ht = v ? Math.max(2, Math.round((v / max) * 36)) : 1;
-    return h`<rect x="${i * 6}" y="${38 - ht}" width="4" height="${ht}"><title>${days[i]}: ${v}</title></rect>`;
+    return h`<rect class="${v ? '' : 'z'}" x="${i * 6}" y="${38 - ht}" width="4" height="${ht}"><title>${days[i]}: ${v}</title></rect>`;
   });
   return h`<svg class="bars" viewBox="0 0 ${values.length * 6} 40" preserveAspectRatio="none" role="img" aria-label="${label}">${raw(rects.join(''))}</svg>`;
 }
@@ -29,7 +29,7 @@ function tile([key, label, mark], data) {
   const s = (data.series || {})[key] || { values: [], total: 0, previous: null };
   const d = delta(s.total, s.previous);
   return raw(h`<div class="tile ${mark}"><span class="mute small">${label}</span><b class="num">${NUM.format(s.total)}</b>
-${d ? raw(h`<span class="delta small">${d} vs before</span>`) : ''}${raw(bars(s.values, data.days || [], `${label} per day`))}</div>`);
+${d ? raw(h`<span class="delta small">${d}${d.startsWith('up') ? '' : ' vs before'}</span>`) : ''}${raw(bars(s.values, data.days || [], `${label} per day`))}</div>`);
 }
 
 function funnel(steps) {
@@ -50,8 +50,8 @@ export function campaignLabel(name) {
 
 function campaigns(rows) {
   if (!rows.length) return '';
-  return h`<h3>By category</h3><table class="list"><thead><tr><th>Category</th><th>Sent to</th><th>People</th><th>Emailed</th><th>Replies</th></tr></thead>
-<tbody>${rows.map((c) => { const l = campaignLabel(c.name); return raw(h`<tr><td>${l.title}</td><td class="mute">${l.to}</td><td>${c.people}</td><td>${c.sent}</td><td>${c.replies}</td></tr>`); })}</tbody></table>`;
+  return h`<h3>By category</h3><table class="list bycat"><thead><tr><th>Category</th><th>Sent to</th><th>People</th><th>Emailed</th><th>Replies</th></tr></thead>
+<tbody>${rows.map((c) => { const l = campaignLabel(c.name); return raw(h`<tr><td data-label="Category">${l.title}</td><td class="mute" data-label="Sent to">${l.to}</td><td data-label="People">${c.people}</td><td data-label="Emailed">${c.sent}</td><td data-label="Replies">${c.replies}</td></tr>`); })}</tbody></table>`;
 }
 
 export function renderAnalytics(data, days = 30) {

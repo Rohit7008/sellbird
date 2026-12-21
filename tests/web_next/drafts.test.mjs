@@ -46,7 +46,7 @@ test('drafts_empty_state', () => {
 
 test('sending paused banner', () => {
   const html = renderDrafts({ pending: [item], pending_total: 1, paused: 'paused manually' });
-  assert.match(html, /Sending is paused\. Approved emails wait until you resume\./);
+  assert.match(html, /<h3>Sending is paused<\/h3><p class=\"mute\">Approved emails wait until you resume\.<\/p>/);
   assert.match(html, /data-action="resume"[^>]*>Resume sending</);
 });
 

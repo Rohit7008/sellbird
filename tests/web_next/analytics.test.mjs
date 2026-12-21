@@ -13,7 +13,7 @@ const data = {
 test('delta compares with the period before', () => {
   assert.equal(delta(15, 5), '+200%');
   assert.equal(delta(5, 10), '-50%');
-  assert.equal(delta(3, 0), 'new');
+  assert.equal(delta(3, 0), 'up from 0');
   assert.equal(delta(0, 0), '');
   assert.equal(delta(4, null), '');
 });
@@ -40,5 +40,6 @@ test('campaign names read as a category and who they go to', () => {
   assert.deepEqual(campaignLabel('travel_agency-outreach'), { title: 'Travel agency', to: 'Named person' });
   assert.deepEqual(campaignLabel('dentist-inbox-outreach'), { title: 'Dentist', to: 'Company inbox' });
   assert.match(renderAnalytics(data, 30), /By category/);
-  assert.match(renderAnalytics(data, 30), /<td>Dentist<\/td><td class="mute">Company inbox<\/td>/);
+  assert.match(renderAnalytics(data, 30), /<table class="list bycat">/);
+  assert.match(renderAnalytics(data, 30), /<td data-label="Category">Dentist<\/td><td class="mute" data-label="Sent to">Company inbox<\/td>/);
 });

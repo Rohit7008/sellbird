@@ -65,6 +65,10 @@ test('never-email list escapes and offers add', () => {
   assert.match(html, /data-remove="s1"/);
 });
 
-test('tools not rebuilt yet open the classic screen', () => {
-  for (const id of ['inboxes', 'mentions', 'social', 'texting']) assert.match(renderSettings(id, {}), /href="\/classic#/);
+test('ported tools load in the new app, not the classic one', () => {
+  for (const id of ['inboxes', 'mentions', 'social', 'texting']) {
+    const html = renderSettings(id, {});
+    assert.match(html, /<div id="screen">/);
+    assert.doesNotMatch(html, /href="\/classic#/);
+  }
 });
